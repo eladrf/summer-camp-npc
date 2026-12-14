@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Decision_Date__c</fullName>
+    <description>Date the screening decision (accepted / waitlisted / denied) was recorded by the Record Screening Decision screen. Status holds the decision itself.</description>
+    <inlineHelpText>Set automatically when the screening decision is recorded.</inlineHelpText>
+    <label>Decision Date</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Date</type>
+</CustomField>
