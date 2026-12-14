@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>משימה ב': נוכחות ביום הראיונות – מחנות קיץ</title>
+<style>
+:root{--ink:#14243a;--mute:#5a6b80;--line:#d5dde8;--bg:#f6f8fb;--box:#fff;--blue:#2c5aa0;--blue-bg:#eaf1fb;--green:#1f7a4d;--green-bg:#e9f6ef}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Segoe UI",Arial,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:32px 18px 44px}
+h1{font-size:clamp(24px,4vw,32px);margin:0 0 6px;line-height:1.25}
+.sub{color:var(--mute);margin:0 0 26px;font-size:18px}
+.head{display:grid;grid-template-columns:1fr 34px 1fr;gap:10px;font-size:14px;font-weight:700;color:var(--mute);margin-bottom:8px}
+.head span:first-child{color:var(--blue)} .head span:last-child{color:var(--green)}
+.row{display:grid;grid-template-columns:1fr 34px 1fr;gap:10px;align-items:stretch;margin-bottom:12px}
+.card{border-radius:12px;padding:14px 16px;border:1.5px solid var(--line);background:var(--box)}
+.me{border-color:#b8cbe8}
+.me .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font-size:14px;font-weight:700;margin-inline-end:8px;vertical-align:1px}
+.me b{font-size:18px}
+.me p,.sys p{margin:6px 0 0;color:var(--mute);font-size:15.5px}
+.sys{background:var(--green-bg);border-color:#b9dcc8}
+.sys b{color:var(--green)}
+.to{display:grid;place-items:center;color:var(--mute);font-size:22px}
+ul{margin:6px 0 0;padding-inline-start:18px;font-size:15.5px;color:var(--mute)}
+li b{color:var(--ink);font-size:15.5px}
+.names{margin-top:24px;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px}
+.names code{direction:ltr;unicode-bidi:isolate;font:12.5px Consolas,"Courier New",monospace;color:#7a3e12;background:#fff;border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin:2px 2px;display:inline-block}
+@media (max-width:640px){
+  .head{display:none}
+  .row{grid-template-columns:1fr;gap:6px;margin-bottom:18px}
+  .to{transform:rotate(-90deg);font-size:18px;height:18px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>משימה ב': נוכחות ביום הראיונות</h1>
+  <p class="sub">הרכז עושה ארבעה צעדים קצרים. כל השאר המערכת עושה לבד.</p>
+
+  <div class="head"><span>מה הרכז עושה</span><span></span><span>מה המערכת עושה</span></div>
+
+  <div class="row">
+    <div class="card me"><span class="n">1</span><b>פותח את יום הראיונות</b>
+      <p>מהלשונית Interview Day, או מהכפתור Record Attendance ברשומת יום הראיונות (<span dir="ltr">Benefit Session</span>).</p></div>
+    <div class="to">←</div>
+    <div class="card sys"><b>מציגה את רשימת המוזמנים</b>
+      <p>רק מי שעוד לא סומן. אפשר לחזור למסך כמה פעמים באותו יום.</p></div>
+  </div>
+
+  <div class="row">
+    <div class="card me"><span class="n">2</span><b>מסמן מי הגיע</b>
+      <p>תיבת סימון ליד כל מועמד.</p></div>
+    <div class="to">←</div>
+    <div class="card sys"><b>רושמת השתתפות רק למי שהגיע</b>
+      <p>מי שלא סומן לא נרשם, והמעקב היומי (משימה א') יטפל בו.</p></div>
+  </div>
+
+  <div class="row">
+    <div class="card me"><span class="n">3</span><b>רושם בקשה של מועמד</b>
+      <p>רק אם המועמד ביקש משהו.</p></div>
+    <div class="to">←</div>
+    <div class="card sys"><b>פותחת משימה לאדם הנכון</b>
+      <ul><li><b>סיוע כספי:</b> למנהלת התוכנית</li><li><b>התאמה או בעיה בלו"ז:</b> לרכז</li></ul></div>
+  </div>
+
+  <div class="row">
+    <div class="card me"><span class="n">4</span><b>לוחץ שמירה</b>
+      <p>אחרי מסך אישור.</p></div>
+    <div class="to">←</div>
+    <div class="card sys"><b>שומרת הכול ביחד</b>
+      <p>אם משהו נכשל, לא נשמר כלום. היום נסגר רק אחרי שהסתיים.</p></div>
+  </div>
+
+  <div class="names">השמות במערכת:
+    <code>Interview_Day_Attendance</code><code>BenefitScheduleAssignment</code><code>BenefitDisbursement</code><code>Task</code><code>BenefitSession</code></div>
+</div>
+</body>
+</html>
