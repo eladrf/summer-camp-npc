@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Interview_Coordinator__c</fullName>
+    <label>Interview Coordinator</label>
+    <description>Coordinator responsible for interviews in this region. Program Cohort has no Owner field, so this is where the daily follow-up flow routes its tasks.</description>
+    <inlineHelpText>Receives follow-up tasks for applicants in this region who have not been interviewed.</inlineHelpText>
+    <type>Lookup</type>
+    <referenceTo>User</referenceTo>
+    <relationshipName>Coordinated_Cohorts</relationshipName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <required>false</required>
+</CustomField>

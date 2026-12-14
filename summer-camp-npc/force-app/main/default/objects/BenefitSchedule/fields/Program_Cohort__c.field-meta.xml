@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Program_Cohort__c</fullName>
+    <label>Program Cohort</label>
+    <description>Region / interview round this interview schedule serves. NPC has no standard link between a Benefit Schedule and a Program Cohort; this lets coordinators pick "which region's interviews" in the attendance Screen Flow.</description>
+    <inlineHelpText>The region (cohort) whose applicants are interviewed in this schedule.</inlineHelpText>
+    <type>Lookup</type>
+    <referenceTo>ProgramCohort</referenceTo>
+    <relationshipName>Interview_Schedules</relationshipName>
+    <relationshipLabel>Interview Schedules</relationshipLabel>
+    <deleteConstraint>Restrict</deleteConstraint>
+    <required>false</required>
+</CustomField>
