@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Interview Follow-Up Setting</label>
+    <pluralLabel>Interview Follow-Up Settings</pluralLabel>
+    <description>Thresholds for the daily Interview Follow-Up scheduled flow. Lets the Salesforce admin tune timing without editing the flow, and deploys with change sets.</description>
+    <visibility>Public</visibility>
+</CustomObject>

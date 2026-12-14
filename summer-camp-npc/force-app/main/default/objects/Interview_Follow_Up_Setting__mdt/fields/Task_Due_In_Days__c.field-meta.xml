@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Task_Due_In_Days__c</fullName>
+    <label>Task Due In Days</label>
+    <description>Due date offset for the follow-up tasks the flow creates.</description>
+    <fieldManageability>SubscriberControlled</fieldManageability>
+    <type>Number</type>
+    <precision>4</precision>
+    <scale>0</scale>
+    <required>true</required>
+</CustomField>
