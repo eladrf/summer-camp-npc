@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ReportType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <baseObject>BenefitScheduleAssignment</baseObject>
+    <category>other</category>
+    <deployed>true</deployed>
+    <description>Interview invitations with their region (through the interview board) and the status of the required interview. Used for the coordinator's invited-vs-completed view (Task C).</description>
+    <label>Interview Invitations with Region</label>
+    <sections>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>Name</field>
+            <table>BenefitScheduleAssignment</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>StartDateTime</field>
+            <table>BenefitScheduleAssignment</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>BenefitSchedule.Name</field>
+            <table>BenefitScheduleAssignment</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>BenefitSchedule.Program_Cohort__c</field>
+            <table>BenefitScheduleAssignment</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>BenefitSchedule.Benefit.Name</field>
+            <table>BenefitScheduleAssignment</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>BenefitAssignment.Name</field>
+            <table>BenefitScheduleAssignment</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>BenefitAssignment.Status</field>
+            <table>BenefitScheduleAssignment</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>BenefitAssignment.Follow_Up_Stage__c</field>
+            <table>BenefitScheduleAssignment</table>
+        </columns>
+        <masterLabel>Interview Invitations</masterLabel>
+    </sections>
+</ReportType>
