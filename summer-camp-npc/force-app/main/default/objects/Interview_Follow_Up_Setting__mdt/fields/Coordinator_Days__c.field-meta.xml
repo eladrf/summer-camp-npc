@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Coordinator_Days__c</fullName>
+    <label>Coordinator Days</label>
+    <description>Days after the scheduled interview (or assignment date, if never scheduled) with no completed participation before the region coordinator gets a follow-up task.</description>
+    <fieldManageability>SubscriberControlled</fieldManageability>
+    <type>Number</type>
+    <precision>4</precision>
+    <scale>0</scale>
+    <required>true</required>
+</CustomField>

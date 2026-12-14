@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Deadline_Buffer_Days__c</fullName>
+    <label>Deadline Buffer Days</label>
+    <description>When the program intake deadline is this close, any case already past Coordinator Days is escalated immediately.</description>
+    <fieldManageability>SubscriberControlled</fieldManageability>
+    <type>Number</type>
+    <precision>4</precision>
+    <scale>0</scale>
+    <required>true</required>
+</CustomField>
