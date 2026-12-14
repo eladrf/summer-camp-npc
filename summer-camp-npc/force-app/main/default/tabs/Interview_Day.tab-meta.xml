@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomTab xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Interview-day attendance screen for coordinators (Task B).</description>
+    <flexiPage>Interview_Day</flexiPage>
+    <label>Interview Day</label>
+    <motif>Custom55: Clipboard</motif>
+</CustomTab>
