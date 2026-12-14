@@ -1,0 +1,743 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>65.0</apiVersion>
+    <assignments>
+        <name>Add_Coordinator_Task</name>
+        <label>Add Coordinator Task</label>
+        <locationX>314</locationX>
+        <locationY>2030</locationY>
+        <assignmentItems>
+            <assignToReference>varCoordinatorTask.OwnerId</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>varCoordinatorId</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varCoordinatorTask.WhatId</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>$Record.Id</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varCoordinatorTask.Subject</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>fCoordinatorSubject</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varCoordinatorTask.Description</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>ttCoordinatorDescription</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varCoordinatorTask.ActivityDate</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>fTaskDueDate</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varCoordinatorTask.Priority</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>Normal</stringValue></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varCoordinatorTask.Status</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>Not Started</stringValue></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varTasks</assignToReference>
+            <operator>Add</operator>
+            <value><elementReference>varCoordinatorTask</elementReference></value>
+        </assignmentItems>
+        <connector><targetReference>Also_Escalate</targetReference></connector>
+    </assignments>
+    <assignments>
+        <name>Add_Escalation_Task</name>
+        <label>Add Escalation Task</label>
+        <locationX>50</locationX>
+        <locationY>2330</locationY>
+        <assignmentItems>
+            <assignToReference>varEscalationTask.OwnerId</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>$Record.ProgramEnrollment.Program.OwnerId</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varEscalationTask.WhatId</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>$Record.Id</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varEscalationTask.Subject</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>fEscalationSubject</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varEscalationTask.Description</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>ttEscalationDescription</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varEscalationTask.ActivityDate</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>fTaskDueDate</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varEscalationTask.Priority</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>High</stringValue></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varEscalationTask.Status</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>Not Started</stringValue></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varTasks</assignToReference>
+            <operator>Add</operator>
+            <value><elementReference>varEscalationTask</elementReference></value>
+        </assignmentItems>
+        <connector><targetReference>Create_Follow_Up_Tasks</targetReference></connector>
+    </assignments>
+    <assignments>
+        <name>Assign_Coordinator_Fallback</name>
+        <label>Assign Coordinator Fallback</label>
+        <description>No region, or the region has no coordinator: route the coordinator task to the program manager so it is never lost.</description>
+        <locationX>314</locationX>
+        <locationY>1430</locationY>
+        <assignmentItems>
+            <assignToReference>varCoordinatorId</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>$Record.ProgramEnrollment.Program.OwnerId</elementReference></value>
+        </assignmentItems>
+        <connector><targetReference>Route_Follow_Up</targetReference></connector>
+    </assignments>
+    <assignments>
+        <name>Assign_Coordinator_From_Region</name>
+        <label>Assign Coordinator From Region</label>
+        <locationX>50</locationX>
+        <locationY>1250</locationY>
+        <assignmentItems>
+            <assignToReference>varCoordinatorId</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>Get_Region_Membership.ProgramCohort.Interview_Coordinator__c</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varRegionName</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>Get_Region_Membership.ProgramCohort.Name</elementReference></value>
+        </assignmentItems>
+        <connector><targetReference>Coordinator_Set</targetReference></connector>
+    </assignments>
+    <assignments>
+        <name>Set_Coordinator_Stage</name>
+        <label>Set Coordinator Stage</label>
+        <locationX>578</locationX>
+        <locationY>1730</locationY>
+        <assignmentItems>
+            <assignToReference>varNewStage</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>Coordinator Notified</stringValue></value>
+        </assignmentItems>
+        <connector><targetReference>Add_Coordinator_Task</targetReference></connector>
+    </assignments>
+    <assignments>
+        <name>Set_Escalation_Stage</name>
+        <label>Set Escalation Stage</label>
+        <locationX>182</locationX>
+        <locationY>1730</locationY>
+        <assignmentItems>
+            <assignToReference>varNewStage</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>Escalated to Program Manager</stringValue></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varEscalate</assignToReference>
+            <operator>Assign</operator>
+            <value><booleanValue>true</booleanValue></value>
+        </assignmentItems>
+        <connector><targetReference>Coordinator_Already_Notified</targetReference></connector>
+    </assignments>
+    <assignments>
+        <name>Set_Reference_From_Assignment</name>
+        <label>Set Reference From Assignment</label>
+        <locationX>578</locationX>
+        <locationY>890</locationY>
+        <assignmentItems>
+            <assignToReference>varReferenceDate</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>fAssignmentDate</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varReferenceLabel</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>Assigned, but never scheduled to an interview date</stringValue></value>
+        </assignmentItems>
+        <connector><targetReference>Check_Due</targetReference></connector>
+    </assignments>
+    <assignments>
+        <name>Set_Reference_From_Invitation</name>
+        <label>Set Reference From Invitation</label>
+        <locationX>314</locationX>
+        <locationY>890</locationY>
+        <assignmentItems>
+            <assignToReference>varReferenceDate</assignToReference>
+            <operator>Assign</operator>
+            <value><elementReference>fInvitationDate</elementReference></value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varReferenceLabel</assignToReference>
+            <operator>Assign</operator>
+            <value><stringValue>Scheduled interview date</stringValue></value>
+        </assignmentItems>
+        <connector><targetReference>Check_Due</targetReference></connector>
+    </assignments>
+    <decisions>
+        <name>Also_Escalate</name>
+        <label>Also Escalate?</label>
+        <locationX>314</locationX>
+        <locationY>2150</locationY>
+        <defaultConnector><targetReference>Create_Follow_Up_Tasks</targetReference></defaultConnector>
+        <defaultConnectorLabel>Coordinator only</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Escalate</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>varEscalate</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue><booleanValue>true</booleanValue></rightValue>
+            </conditions>
+            <connector><targetReference>Add_Escalation_Task</targetReference></connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Check_Due</name>
+        <label>Follow-Up Due?</label>
+        <description>Decides whether today's run must act. Action is required only when the case crossed a threshold whose stage was not reached yet - this is what makes the daily run idempotent.</description>
+        <locationX>446</locationX>
+        <locationY>1010</locationY>
+        <defaultConnectorLabel>Nothing to do today</defaultConnectorLabel>
+        <rules>
+            <name>Action_Required</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fActionRequired</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue><booleanValue>true</booleanValue></rightValue>
+            </conditions>
+            <connector><targetReference>Get_Region_Membership</targetReference></connector>
+            <label>Action Required</label>
+        </rules>
+        <rules>
+            <name>Rescheduled_Not_Due</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fRescheduledSinceFollowUp</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue><booleanValue>true</booleanValue></rightValue>
+            </conditions>
+            <connector><targetReference>Reset_Follow_Up</targetReference></connector>
+            <label>Rescheduled - Reset Stage</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Check_In_Scope</name>
+        <label>Interview In Scope?</label>
+        <description>Only interview-type benefits, and only applicants whose enrollment is still live (not withdrawn / denied).</description>
+        <locationX>446</locationX>
+        <locationY>350</locationY>
+        <defaultConnectorLabel>Out of scope</defaultConnectorLabel>
+        <rules>
+            <name>In_Scope</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Benefit.BenefitType.Name</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue><elementReference>Get_Settings.Benefit_Type_Name__c</elementReference></rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.ProgramEnrollment.Status</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue><stringValue>Withdrawn</stringValue></rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.ProgramEnrollment.Status</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue><stringValue>Denied</stringValue></rightValue>
+            </conditions>
+            <connector><targetReference>Get_Completed_Participation</targetReference></connector>
+            <label>In Scope</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Check_Settings</name>
+        <label>Settings Found?</label>
+        <locationX>578</locationX>
+        <locationY>230</locationY>
+        <defaultConnectorLabel>Missing settings</defaultConnectorLabel>
+        <rules>
+            <name>Settings_Found</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Settings</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue><booleanValue>false</booleanValue></rightValue>
+            </conditions>
+            <connector><targetReference>Check_In_Scope</targetReference></connector>
+            <label>Found</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Coordinator_Already_Notified</name>
+        <label>Coordinator Already Notified?</label>
+        <description>A case can jump straight to escalation (e.g. first run after go-live, or close to the deadline). The coordinator still gets their own task in that case.</description>
+        <locationX>182</locationX>
+        <locationY>1850</locationY>
+        <defaultConnector><targetReference>Add_Coordinator_Task</targetReference></defaultConnector>
+        <defaultConnectorLabel>Not yet</defaultConnectorLabel>
+        <rules>
+            <name>Already_Notified</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fStage</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue><stringValue>Coordinator Notified</stringValue></rightValue>
+            </conditions>
+            <connector><targetReference>Add_Escalation_Task</targetReference></connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Coordinator_Set</name>
+        <label>Coordinator Set?</label>
+        <locationX>50</locationX>
+        <locationY>1370</locationY>
+        <defaultConnector><targetReference>Assign_Coordinator_Fallback</targetReference></defaultConnector>
+        <defaultConnectorLabel>No coordinator</defaultConnectorLabel>
+        <rules>
+            <name>Has_Coordinator</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>varCoordinatorId</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue><booleanValue>false</booleanValue></rightValue>
+            </conditions>
+            <connector><targetReference>Route_Follow_Up</targetReference></connector>
+            <label>Yes</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Has_Participation</name>
+        <label>Already Interviewed?</label>
+        <locationX>446</locationX>
+        <locationY>590</locationY>
+        <defaultConnector><targetReference>Get_Latest_Invitation</targetReference></defaultConnector>
+        <defaultConnectorLabel>Not interviewed</defaultConnectorLabel>
+        <rules>
+            <name>Participated</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Completed_Participation</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue><booleanValue>false</booleanValue></rightValue>
+            </conditions>
+            <connector><targetReference>Mark_Assignment_Completed</targetReference></connector>
+            <label>Interviewed</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Has_Region</name>
+        <label>Has Region?</label>
+        <locationX>182</locationX>
+        <locationY>1130</locationY>
+        <defaultConnector><targetReference>Assign_Coordinator_Fallback</targetReference></defaultConnector>
+        <defaultConnectorLabel>No region</defaultConnectorLabel>
+        <rules>
+            <name>Region_Found</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Region_Membership</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue><booleanValue>false</booleanValue></rightValue>
+            </conditions>
+            <connector><targetReference>Assign_Coordinator_From_Region</targetReference></connector>
+            <label>Found</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Is_Scheduled</name>
+        <label>Scheduled To A Date?</label>
+        <locationX>446</locationX>
+        <locationY>770</locationY>
+        <defaultConnector><targetReference>Set_Reference_From_Assignment</targetReference></defaultConnector>
+        <defaultConnectorLabel>Never scheduled</defaultConnectorLabel>
+        <rules>
+            <name>Has_Invitation</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Latest_Invitation</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue><booleanValue>false</booleanValue></rightValue>
+            </conditions>
+            <connector><targetReference>Set_Reference_From_Invitation</targetReference></connector>
+            <label>Scheduled</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Route_Follow_Up</name>
+        <label>Escalate Or Coordinator?</label>
+        <locationX>446</locationX>
+        <locationY>1610</locationY>
+        <defaultConnector><targetReference>Set_Coordinator_Stage</targetReference></defaultConnector>
+        <defaultConnectorLabel>Coordinator</defaultConnectorLabel>
+        <rules>
+            <name>Escalate</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fNeedsEscalation</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue><booleanValue>true</booleanValue></rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>fStage</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue><stringValue>Escalated to Program Manager</stringValue></rightValue>
+            </conditions>
+            <connector><targetReference>Set_Escalation_Stage</targetReference></connector>
+            <label>Escalate</label>
+        </rules>
+    </decisions>
+    <description>Task A - runs daily over every open interview Benefit Assignment (one per required interview, so CIT applicants with two interviews are evaluated per interview). An assignment is pending while it has no Benefit Disbursement with status Completed. Past the coordinator threshold the region coordinator gets a task; far past it, or close to the program intake deadline, the program manager (Program owner) gets an escalation task. Follow_Up_Stage__c records which stage already fired, so re-running never duplicates tasks; a later re-scheduling resets the stage so a new missed date is followed up again. Assignments found interviewed are closed (Status = Completed) and drop out of tomorrow's scan. Thresholds live in Interview_Follow_Up_Setting__mdt.Default.</description>
+    <environments>Default</environments>
+    <formulas>
+        <name>fActionRequired</name>
+        <dataType>Boolean</dataType>
+        <expression>OR(
+  AND({!fNeedsEscalation}, {!fStage} &lt;&gt; &quot;Escalated to Program Manager&quot;),
+  AND({!fNeedsCoordinator}, ISBLANK({!fStage}))
+)</expression>
+    </formulas>
+    <formulas>
+        <name>fAssignmentDate</name>
+        <dataType>Date</dataType>
+        <expression>IF(ISBLANK({!$Record.AssignmentDate}), DATEVALUE({!$Record.CreatedDate}), {!$Record.AssignmentDate})</expression>
+    </formulas>
+    <formulas>
+        <name>fCoordinatorSubject</name>
+        <dataType>String</dataType>
+        <expression>LEFT(&quot;Interview follow-up: &quot; &amp; {!$Record.ProgramEnrollment.Name} &amp; &quot; - &quot; &amp; {!$Record.Benefit.Name}, 255)</expression>
+    </formulas>
+    <formulas>
+        <name>fDaysOverdue</name>
+        <dataType>Number</dataType>
+        <expression>{!$Flow.CurrentDate} - {!varReferenceDate}</expression>
+        <scale>0</scale>
+    </formulas>
+    <formulas>
+        <name>fDaysToDeadline</name>
+        <dataType>Number</dataType>
+        <expression>IF(ISBLANK({!$Record.ProgramEnrollment.Program.Intake_Deadline__c}), 99999, {!$Record.ProgramEnrollment.Program.Intake_Deadline__c} - {!$Flow.CurrentDate})</expression>
+        <scale>0</scale>
+    </formulas>
+    <formulas>
+        <name>fEscalationSubject</name>
+        <dataType>String</dataType>
+        <expression>LEFT(&quot;ESCALATION - not interviewed: &quot; &amp; {!$Record.ProgramEnrollment.Name} &amp; &quot; - &quot; &amp; {!$Record.Benefit.Name}, 255)</expression>
+    </formulas>
+    <formulas>
+        <name>fInvitationDate</name>
+        <dataType>Date</dataType>
+        <expression>IF(ISBLANK({!Get_Latest_Invitation.StartDateTime}), {!fAssignmentDate}, DATEVALUE({!Get_Latest_Invitation.StartDateTime}))</expression>
+    </formulas>
+    <formulas>
+        <name>fNeedsCoordinator</name>
+        <dataType>Boolean</dataType>
+        <expression>{!fDaysOverdue} &gt;= {!Get_Settings.Coordinator_Days__c}</expression>
+    </formulas>
+    <formulas>
+        <name>fNeedsEscalation</name>
+        <dataType>Boolean</dataType>
+        <expression>OR(
+  {!fDaysOverdue} &gt;= {!Get_Settings.Escalation_Days__c},
+  AND({!fNeedsCoordinator}, {!fDaysToDeadline} &lt;= {!Get_Settings.Deadline_Buffer_Days__c})
+)</expression>
+    </formulas>
+    <formulas>
+        <name>fRescheduledSinceFollowUp</name>
+        <dataType>Boolean</dataType>
+        <expression>AND(NOT(ISBLANK({!$Record.Follow_Up_Date__c})), {!varReferenceDate} &gt; {!$Record.Follow_Up_Date__c})</expression>
+    </formulas>
+    <formulas>
+        <name>fStage</name>
+        <dataType>String</dataType>
+        <expression>IF({!fRescheduledSinceFollowUp}, &quot;&quot;, TEXT({!$Record.Follow_Up_Stage__c}))</expression>
+    </formulas>
+    <formulas>
+        <name>fTaskDueDate</name>
+        <dataType>Date</dataType>
+        <expression>{!$Flow.CurrentDate} + {!Get_Settings.Task_Due_In_Days__c}</expression>
+    </formulas>
+    <interviewLabel>Interview Follow-Up {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Interview Follow-Up (Daily)</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value><stringValue>LightningFlowBuilder</stringValue></value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value><stringValue>FREE_FORM_CANVAS</stringValue></value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value><stringValue>LightningFlowBuilder</stringValue></value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <name>Create_Follow_Up_Tasks</name>
+        <label>Create Follow-Up Tasks</label>
+        <description>Tasks are created before the stage is written: if creation fails the stage is not advanced, and tomorrow's run retries.</description>
+        <locationX>314</locationX>
+        <locationY>2450</locationY>
+        <connector><targetReference>Update_Follow_Up_Stage</targetReference></connector>
+        <inputReference>varTasks</inputReference>
+    </recordCreates>
+    <recordLookups>
+        <name>Get_Completed_Participation</name>
+        <label>Get Completed Participation</label>
+        <locationX>446</locationX>
+        <locationY>470</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector><targetReference>Has_Participation</targetReference></connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>BenefitAssignmentId</field>
+            <operator>EqualTo</operator>
+            <value><elementReference>$Record.Id</elementReference></value>
+        </filters>
+        <filters>
+            <field>DisbursementStatus</field>
+            <operator>EqualTo</operator>
+            <value><stringValue>Completed</stringValue></value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>BenefitDisbursement</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Latest_Invitation</name>
+        <label>Get Latest Invitation</label>
+        <description>Most recent Benefit Schedule Assignment = the date the applicant was last invited for. A reschedule adds a newer one and moves the clock.</description>
+        <locationX>446</locationX>
+        <locationY>710</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector><targetReference>Is_Scheduled</targetReference></connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>BenefitAssignmentId</field>
+            <operator>EqualTo</operator>
+            <value><elementReference>$Record.Id</elementReference></value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>BenefitScheduleAssignment</object>
+        <sortField>StartDateTime</sortField>
+        <sortOrder>Desc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Region_Membership</name>
+        <label>Get Region Membership</label>
+        <locationX>182</locationX>
+        <locationY>1070</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector><targetReference>Has_Region</targetReference></connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>ProgramEnrollmentId</field>
+            <operator>EqualTo</operator>
+            <value><elementReference>$Record.ProgramEnrollmentId</elementReference></value>
+        </filters>
+        <filters>
+            <field>IsRemovedFromCohort</field>
+            <operator>EqualTo</operator>
+            <value><booleanValue>false</booleanValue></value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>ProgramCohortMember</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Settings</name>
+        <label>Get Settings</label>
+        <locationX>578</locationX>
+        <locationY>110</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector><targetReference>Check_Settings</targetReference></connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value><stringValue>Default</stringValue></value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Interview_Follow_Up_Setting__mdt</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <name>Mark_Assignment_Completed</name>
+        <label>Mark Assignment Completed</label>
+        <description>Self-healing: an interviewed assignment is closed, so it leaves the start filter and is not scanned again.</description>
+        <locationX>314</locationX>
+        <locationY>650</locationY>
+        <inputAssignments>
+            <field>Status</field>
+            <value><stringValue>Completed</stringValue></value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <recordUpdates>
+        <name>Reset_Follow_Up</name>
+        <label>Reset Follow-Up</label>
+        <description>The applicant was re-scheduled after the last follow-up and the new date is not overdue yet: clear the stage so a new miss is followed up from scratch.</description>
+        <locationX>710</locationX>
+        <locationY>1130</locationY>
+        <inputAssignments>
+            <field>Follow_Up_Stage__c</field>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Follow_Up_Date__c</field>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <recordUpdates>
+        <name>Update_Follow_Up_Stage</name>
+        <label>Update Follow-Up Stage</label>
+        <locationX>314</locationX>
+        <locationY>2570</locationY>
+        <inputAssignments>
+            <field>Follow_Up_Stage__c</field>
+            <value><elementReference>varNewStage</elementReference></value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Follow_Up_Date__c</field>
+            <value><elementReference>$Flow.CurrentDate</elementReference></value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <start>
+        <locationX>452</locationX>
+        <locationY>0</locationY>
+        <connector><targetReference>Get_Settings</targetReference></connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Status</field>
+            <operator>NotEqualTo</operator>
+            <value><stringValue>Completed</stringValue></value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>NotEqualTo</operator>
+            <value><stringValue>Withdrawn</stringValue></value>
+        </filters>
+        <filters>
+            <field>ProgramEnrollmentId</field>
+            <operator>IsNull</operator>
+            <value><booleanValue>false</booleanValue></value>
+        </filters>
+        <object>BenefitAssignment</object>
+        <schedule>
+            <frequency>Daily</frequency>
+            <startDate>2026-12-12</startDate>
+            <startTime>05:00:00.000Z</startTime>
+        </schedule>
+        <triggerType>Scheduled</triggerType>
+    </start>
+    <status>Draft</status>
+    <textTemplates>
+        <name>ttCoordinatorDescription</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>{!$Record.ProgramEnrollment.Name} has not completed the required {!$Record.Benefit.Name}.
+{!varReferenceLabel}: {!varReferenceDate} ({!fDaysOverdue} days ago).
+Region: {!varRegionName}
+
+Please reach the applicant and either re-schedule the interview (add a new schedule assignment) or record why it will not happen.
+
+Created automatically by the daily Interview Follow-Up flow.</text>
+    </textTemplates>
+    <textTemplates>
+        <name>ttEscalationDescription</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>ESCALATION: {!$Record.ProgramEnrollment.Name} still has no completed {!$Record.Benefit.Name}.
+{!varReferenceLabel}: {!varReferenceDate} ({!fDaysOverdue} days ago).
+Region: {!varRegionName}
+Intake deadline: {!$Record.ProgramEnrollment.Program.Intake_Deadline__c} ({!fDaysToDeadline} days left).
+
+The region coordinator has a follow-up task for this applicant.
+
+Created automatically by the daily Interview Follow-Up flow.</text>
+    </textTemplates>
+    <variables>
+        <name>varCoordinatorId</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>varCoordinatorTask</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Task</objectType>
+    </variables>
+    <variables>
+        <name>varEscalate</name>
+        <dataType>Boolean</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <value><booleanValue>false</booleanValue></value>
+    </variables>
+    <variables>
+        <name>varEscalationTask</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Task</objectType>
+    </variables>
+    <variables>
+        <name>varNewStage</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>varReferenceDate</name>
+        <dataType>Date</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>varReferenceLabel</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>varRegionName</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <value><stringValue>No region</stringValue></value>
+    </variables>
+    <variables>
+        <name>varTasks</name>
+        <dataType>SObject</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Task</objectType>
+    </variables>
+</Flow>
