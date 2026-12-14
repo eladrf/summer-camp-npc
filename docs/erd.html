@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מודל נתונים – מחנות קיץ</title>
+<meta name="claude:search" content="Entity relationship diagram (ERD) of the Nonprofit Cloud Program Management objects used for a summer camp interview tracking assignment. Each object box shows its Hebrew term from the assignment and its Salesforce API name, with lookup arrows between objects. Below it, a glossary table maps every term to its object, plus a list of the custom fields added. A second tab walks through one applicant's journey end to end as a numbered timeline, with the object created at each step. A third tab explains the daily scheduled follow-up flow: its rules, timelines on real records, and the technical element-by-element design. A fourth tab lists each stakeholder discovery note beside the decision taken on it (accepted, assumed or set aside) and where it lives in the solution. A fifth tab explains the four Task C extensions: the applicant intake screen flow, recurring interview sessions, the coordinator report and dashboard, and the screening decision flow, with the tests run in the org.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;800&family=Overpass+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical reference a candidate studies before a live defence
+   IDEA a surveyor's map legend: zones of colour, one route (assigned → attended) in magenta
+   PICTURE the full ERD, every object a labelled plot, lookups as arrows from child to parent
+   COLOUR land #fbfbf2 ground, ink #13242e, sea #bfe3ee for applicant side, contour brown for custom, magenta for the two key objects
+   TYPE Heebo for Hebrew, Overpass Mono for API names
+   LAYOUT title and one-line conclusion across the top, diagram full width beneath, then glossary and custom fields tables */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e6eef1);--mute:light-dark(#4f6370,#9fb3bd);--line:light-dark(#c9cfc6,#2b3f49);--sea:light-dark(#bfe3ee,#1d4252);--tan:light-dark(#eadfca,#3d3426);--grey:light-dark(#e3e7e9,#26343b);--box:light-dark(#ffffff,#122631);--brown:light-dark(#a8551b,#e39a62);--mag:light-dark(#d6127e,#ff5aa8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Heebo,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px;font-weight:800;text-wrap:balance}
+h2{font-size:24px;line-height:1.2;margin:0 0 14px;font-weight:800}
+.lead{font-size:17px;max-width:68ch;margin:0;color:var(--ink)}
+.api{font-family:"Overpass Mono",Consolas,monospace;font-size:14px;font-weight:600;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.top{background:var(--sea)}
+.legend{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:18px;font-size:14px;color:var(--ink)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:22px;height:14px;border-radius:3px;border:1px solid var(--ink);display:inline-block}
+.ln{width:30px;height:0;border-top:2px solid var(--ink);display:inline-block}
+.ln.c{border-top:2px dashed var(--brown)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+figure{margin:0}
+.erd{display:block;width:100%;min-width:1060px;height:auto}
+figcaption{font-size:14px;color:var(--mute);margin-top:10px;max-width:80ch}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:start;font-weight:600;color:var(--mute);border-bottom:2px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:10px;vertical-align:top}
+td.n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.key td:first-child{border-inline-start:4px solid var(--mag)}
+.tag{font-size:13px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.tag.c{border-color:var(--brown);color:var(--brown)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
+.card{background:var(--box);border:1px solid var(--line);border-radius:8px;padding:18px 20px}
+.card h3{margin:0 0 6px;font-size:19px}
+.card p{margin:6px 0}
+.card.k{border-top:4px solid var(--mag)}
+.card.x{border-top:4px solid var(--ink)}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
+.tabs .wrap{display:flex;gap:6px;overflow-x:auto}
+.tabs a{flex:none;display:inline-flex;align-items:center;min-height:48px;padding:0 16px;color:var(--mute);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--mag)}
+.tabs a:focus-visible{outline:2px solid var(--mag);outline-offset:-2px}
+.view[hidden]{display:none}
+.phase{margin:0 0 28px}
+.phase h2{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.phase h2 small{font-size:15px;font-weight:400;color:var(--mute)}
+.route{list-style:none;margin:0;padding:0;position:relative}
+.route::before{content:"";position:absolute;inset-block:14px;inset-inline-start:17px;border-inline-start:3px solid var(--line)}
+.route li{position:relative;padding-inline-start:52px;padding-bottom:16px}
+.route .no{position:absolute;inset-inline-start:0;top:0;width:37px;height:37px;border-radius:50%;background:var(--box);border:2px solid var(--ink);display:grid;place-items:center;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+.route li.k .no{background:var(--mag);border-color:var(--mag);color:#fff}
+.route li.c .no{border-style:dashed;border-color:var(--brown);color:var(--brown)}
+.route b{display:block;font-size:17px;line-height:1.35}
+.route p{margin:2px 0 4px;color:var(--ink)}
+.route .api{display:block;font-size:13.5px;color:var(--mute);margin-top:2px}
+.route li.k .api{color:var(--mag)}
+.fork{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;margin-top:6px}
+.fork .card h3{display:flex;gap:8px;align-items:center}
+.ok{border-top:4px solid var(--ink)}
+.bad{border-top:4px solid var(--mag)}
+.end{margin:10px 0 0;font-weight:600}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:8px}
+.who div{background:var(--box);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+.who b{display:block}
+.status{display:inline-block;margin-top:14px;padding:6px 12px;border-radius:6px;background:var(--box);border:1px solid var(--line);font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px;margin:18px 0 6px}
+.kpis div{background:var(--box);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.kpis b{display:block;font-size:clamp(28px,3.4vw,38px);line-height:1.1;font-variant-numeric:tabular-nums}
+.kpis div.k b{color:var(--mag)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.rules .card h3{font-size:17px}
+.days{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.days span{font-size:13px;padding:3px 9px;border-radius:99px;background:var(--grey)}
+.days span.c{background:var(--tan)}
+.days span.e{background:var(--mag);color:#fff}
+.case{border-top:1px solid var(--line);padding:18px 0}
+.case h3{margin:0 0 4px;font-size:19px}
+.case .meta{color:var(--mute);font-size:14px;margin:0 0 10px}
+.case a{color:var(--ink)}
+.tl{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.tl>li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:14px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.tl>li:last-child{border-bottom:0}
+.tl time{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tl>li.c time{color:var(--brown)}
+.tl>li.e time{color:var(--mag)}
+.tl>li.g time{color:var(--mute);font-weight:600}
+.tl .api{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.flowmap{list-style:none;margin:0;padding:0;counter-reset:f}
+.flowmap>li{position:relative;padding:12px 16px 12px 16px;margin-inline-start:44px;margin-bottom:10px;background:var(--box);border:1px solid var(--line);border-radius:8px}
+.flowmap>li::before{counter-increment:f;content:counter(f);position:absolute;inset-inline-start:-44px;top:10px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;border:2px solid var(--ink);background:var(--bg)}
+.flowmap>li.d{border-inline-start:4px solid var(--brown)}
+.flowmap>li.w{border-inline-start:4px solid var(--mag)}
+.flowmap b{display:block}
+.flowmap .api{display:block;font-size:13px;color:var(--mute)}
+.flowmap .br{margin:6px 0 0;padding:0;list-style:none;font-size:15px}
+.flowmap .br li{padding:2px 0}
+pre{background:var(--box);border:1px solid var(--line);border-radius:8px;padding:12px 14px;direction:ltr;text-align:left;font:13.5px/1.5 "Overpass Mono",Consolas,monospace;margin:8px 0}
+.person{margin:0 0 30px}
+.person>h2 small{font-size:15px;font-weight:400;color:var(--mute)}
+.note-row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px;padding:18px 0;border-top:1px solid var(--line)}
+.note-row blockquote{margin:0;padding:12px 16px;background:var(--box);border:1px solid var(--line);border-inline-start:4px solid var(--ink);border-radius:6px;font-size:16px}
+.note-row h3{margin:0 0 6px;font-size:18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.note-row p{margin:4px 0}
+.note-row .api{display:block;font-size:13.5px;color:var(--mute);margin-top:3px}
+.pill{font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;white-space:nowrap}
+.p-acc{background:var(--sea)}
+.p-asm{background:var(--tan)}
+.p-aside{background:var(--grey)}
+.s-done{border:1.5px solid var(--ink)}
+.s-plan{border:1.5px dashed var(--mag);color:var(--mag)}
+.s-doc{border:1.5px dashed var(--mute);color:var(--mute)}
+.ref{font-family:"Overpass Mono",Consolas,monospace;font-size:.82em;font-weight:600;color:var(--brown);unicode-bidi:isolate;direction:ltr;white-space:nowrap}
+.rec{margin-top:8px;border:1px solid var(--line);border-inline-start:4px solid var(--ink);border-radius:6px;background:var(--box);padding:8px 12px;font-size:14.5px}
+.rec.n{border-inline-start-color:var(--mag)}
+.rec.u{border-inline-start-color:var(--brown)}
+.rec+.rec{margin-top:6px}
+.rec .rh{font-weight:700;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.rec .rh .k{font-weight:400;color:var(--mute)}
+.rec ul{margin:4px 0 0;padding-inline-start:18px}
+.rec li{margin:2px 0}
+.rec .h{color:var(--mute)}
+.tally{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin-top:18px}
+.tally div{background:var(--box);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.tally b{display:block;font-size:32px;line-height:1.1}
+.q{border-top:1px solid var(--line);padding:22px 0}
+.q h3{margin:0 0 6px;font-size:20px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.q h3 .qn{font-variant-numeric:tabular-nums;color:var(--mag)}
+.q p{margin:4px 0;max-width:80ch}
+.q .api{display:block;font-size:13.5px;color:var(--mute);margin-top:2px}
+.qcode{position:relative}
+.qcode pre{padding-top:38px;white-space:pre-wrap;overflow-wrap:anywhere}
+.qcode button{position:absolute;top:8px;inset-inline-end:8px;font:600 13px Heebo,Arial,sans-serif;padding:4px 12px;min-height:28px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.qcode button:hover{border-color:var(--ink)}
+.qcode button:focus-visible{outline:2px solid var(--mag);outline-offset:2px}
+.qres{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin:10px 0}
+.qres div{background:var(--box);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.qres b{display:block;font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}
+.qres div.k b{color:var(--mag)}
+.q table{margin-top:6px}
+.q td .api{display:inline;color:var(--ink)}
+#v-taskc .api,#v-components .api{white-space:normal;overflow-wrap:anywhere}
+#v-components td .api{display:block;margin-top:4px}#v-taskc .card .api,#v-taskc > section > .wrap > .api{display:block;font-size:13.5px;color:var(--mute);margin-top:2px}
+@media(max-width:760px){.note-row{grid-template-columns:1fr;gap:10px}}
+@media(max-width:600px){.tl>li{grid-template-columns:1fr;gap:2px}.flowmap>li{margin-inline-start:38px}.flowmap>li::before{inset-inline-start:-38px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <h1>מודל הנתונים של מעקב הראיונות</h1>
+    <p class="lead">כל מושג במבחן ממופה לאובייקט סטנדרטי של ניהול התוכניות. "שובץ להתראיין" הוא שיבוץ לראיון, "השתתף" הוא רשומת השתתפות בסטטוס הושלם, ומי שלא הגיע פשוט לא מתועד.</p>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--sea)"></i>צד המועמד</span>
+      <span><i class="sw" style="background:var(--tan)"></i>התוכנית והקטלוג</span>
+      <span><i class="sw" style="background:var(--grey)"></i>תזמון ראיונות</span>
+      <span><i class="sw" style="background:var(--mag)"></i>שני האובייקטים המרכזיים</span>
+      <span><i class="ln"></i>שדה קשר סטנדרטי (מהילד אל ההורה)</span>
+      <span><i class="ln c"></i>שדה מותאם שהוספנו ★</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="לשוניות">
+  <div class="wrap">
+    <a href="#erd" data-v="erd">תרשים ומילון</a>
+    <a href="#example" data-v="example">דוגמה מקצה לקצה</a>
+    <a href="#flow" data-v="flow">משימה א': התהליך המתוזמן</a>
+    <a href="#discovery" data-v="discovery">רשומות האפיון</a>
+    <a href="#taskc" data-v="taskc">משימה ג': ההרחבות</a>
+    <a href="#components" data-v="components">כל הרכיבים</a>
+    <a href="#queries" data-v="queries">שאילתות</a>
+  </div>
+</nav>
+
+<div class="view" id="v-erd">
+<section class="band">
+  <div class="wrap">
+    <figure>
+      <div class="scroll"><svg id="erd" class="erd" viewBox="0 0 1360 742" role="img" aria-label="תרשים קשרי ישויות: מועמד, הרשמה, אזור, הטבה, שיבוץ לראיון, סדרת ראיונות, ראיון מתוזמן והשתתפות, עם החיצים מכל אובייקט אל ההורה שלו"></svg></div>
+      <figcaption>החץ יוצא מהאובייקט שמחזיק את שדה הקשר ומצביע על האובייקט שאליו הוא מקושר. בכל תיבה מופיעים המונח מהמבחן, שם האובייקט ושדות המפתח. הנתיב באדום מגנטה הוא לב הפתרון: ראיון צפוי, הזמנה לתאריך, השתתפות בפועל.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap two">
+    <div class="card k">
+      <h3>"שובץ להתראיין"</h3>
+      <p>ראיון צפוי, אחד לכל ראיון נדרש. למסלול מדריכים בהכשרה יש שניים:</p>
+      <p class="api">BenefitAssignment</p>
+      <p>ההזמנה לתאריך מסוים:</p>
+      <p class="api">BenefitScheduleAssignment.StartDateTime</p>
+    </div>
+    <div class="card k">
+      <h3>"השתתף בראיון"</h3>
+      <p>נוצרת רק למי שהגיע בפועל, ומקושרת לראיון הספציפי:</p>
+      <p class="api">BenefitDisbursement</p>
+      <p class="api">DisbursementStatus = Completed</p>
+      <p class="api">BenefitSessionId</p>
+    </div>
+    <div class="card x">
+      <h3>"לא הגיע"</h3>
+      <p>אין רשומת השתתפות בכלל. התהליך המתוזמן מחפש ראיון צפוי שאין לו אף השתתפות בסטטוס הושלם:</p>
+      <p class="api">BenefitAssignment</p>
+      <p class="api">NOT EXISTS BenefitDisbursement (Completed)</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>מילון: מונח במבחן ואובייקט</h2>
+    <div class="scroll">
+    <table class="stack">
+      <thead><tr><th>מונח במבחן</th><th>שם האובייקט</th><th>התפקיד בפתרון</th><th>רשומות בסביבה</th></tr></thead>
+      <tbody id="gloss"></tbody>
+    </table>
+    </div>
+    <p class="note">מספרי הרשומות נכונים לתוכנית מחנות קיץ 2027 בסביבת הבדיקה, אחרי טעינת נתוני ההדגמה. משימת מעקב עדיין לא נבנתה.</p>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>שדות מותאמים שהוספנו</h2>
+    <div class="scroll">
+    <table class="stack">
+      <thead><tr><th>שדה</th><th>על האובייקט</th><th>למה צריך אותו</th></tr></thead>
+      <tbody id="custom"></tbody>
+    </table>
+    </div>
+    <p class="note">לא נוסף אף אובייקט מותאם. הגישה לשדות ניתנת דרך ערכת ההרשאות Summer_Camp_Interviews.</p>
+  </div>
+</section>
+</div>
+
+<div class="view" id="v-example" hidden>
+<section class="band">
+  <div class="wrap">
+    <h2 style="font-size:clamp(26px,3.4vw,36px);margin-bottom:8px">הסיפור של נועה, מתחילתו ועד סופו</h2>
+    <p class="lead">נועה מחיפה נרשמת למחנות הקיץ. נעבור לפי סדר הזמן. בכל שלב נוצרת רשומה אחת, ושם האובייקט שלה מופיע מתחת לשלב.</p>
+    <div class="who">
+      <div><b>נועה כהן</b>מועמדת מחיפה, אזור צפון</div>
+      <div><b>איתן</b>רכז הראיונות של צפון</div>
+      <div><b>תמר</b>מנהלת התוכנית, מקבלת הסלמות</div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="phase">
+      <h2>חלק א': ההכנות של הצוות <small>פעם אחת לכל מחזור</small></h2>
+      <ol class="route" id="r1"></ol>
+    </div>
+    <div class="phase">
+      <h2>חלק ב': נועה נכנסת לתמונה <small>לכל מועמד, 1,500 פעם</small></h2>
+      <ol class="route" id="r2"></ol>
+    </div>
+    <div class="phase">
+      <h2>חלק ג': יום הראיונות, 2 בדצמבר <small>משימה ב', המסך</small></h2>
+      <ol class="route" id="r3"></ol>
+    </div>
+
+    <div class="fork">
+      <div class="card ok">
+        <h3>אפשרות 1: נועה הגיעה ✓</h3>
+        <ol class="route" id="r4"></ol>
+        <p class="end">התהליך המתוזמן רואה שיש לנועה השתתפות, ולא עושה כלום. סוף טוב.</p>
+      </div>
+      <div class="card bad">
+        <h3>אפשרות 2: נועה לא הגיעה ✗</h3>
+        <ol class="route" id="r5"></ol>
+        <p class="end">משימה א', התהליך המתוזמן. כל שלב קורה פעם אחת בלבד.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>כל האובייקטים בטבלה אחת</h2>
+    <div class="scroll">
+    <table class="stack">
+      <thead><tr><th>שלב</th><th>מה קרה</th><th>אובייקט</th></tr></thead>
+      <tbody id="sum"></tbody>
+    </table>
+    </div>
+    <p class="note">נועה, איתן ותמר הם דמויות לדוגמה. התאריכים מבוססים על ימי הראיונות שנטענו לסביבת הבדיקה.</p>
+  </div>
+</section>
+</div>
+
+<div class="view" id="v-flow" hidden>
+<section class="band">
+  <div class="wrap">
+    <h2 style="font-size:clamp(26px,3.4vw,36px);margin-bottom:8px">משימה א': התהליך המתוזמן היומי</h2>
+    <p class="lead">כל לילה התהליך עובר על כל השיבוצים הפתוחים לראיון. על כל שיבוץ הוא מחליט אחד מארבעה דברים: לסגור אותו, לא לעשות כלום, לשלוח משימה לרכז, או להסלים למנהלת התוכנית.</p>
+    <p class="api" style="margin-top:10px">Interview_Follow_Up_Daily</p>
+    <span class="status">מצב: נפרס לסביבה כטיוטה, לא פעיל. המספרים והדוגמאות כאן הם תחזית על הרשומות הקיימות בסביבה.</span>
+    <div class="kpis">
+      <div><b>1,856</b>שיבוצים לראיון נסרקים בריצה הראשונה</div>
+      <div><b>773</b>ייסגרו, כי יש להם השתתפות</div>
+      <div><b>753</b>עוד לא בשלים: ראיון עתידי או שעברו פחות מ-7 ימים</div>
+      <div><b>97</b>יקבלו משימת מעקב לרכז</div>
+      <div class="k"><b>233</b>יוסלמו למנהלת, וגם יקבלו משימה לרכז</div>
+    </div>
+    <p class="note">סך הכול צפויות 563 משימות בריצה הראשונה. התחזית חושבה בסקריפט נפרד שמיישם את אותם כללים, ותשמש להשוואה כשהתהליך יופעל.</p>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>חמישה כללים פשוטים</h2>
+    <div class="rules">
+      <div class="card"><h3>1. יש השתתפות? סוגרים</h3><p>אם יש לשיבוץ רשומת השתתפות בסטטוס הושלם, השיבוץ נסגר ולא נסרק יותר.</p><span class="api">BenefitAssignment.Status = Completed</span></div>
+      <div class="card"><h3>2. אחרי 7 ימים: רכז</h3><p>סופרים ימים מתאריך ההזמנה האחרונה. אם המועמד אף פעם לא הוזמן, סופרים מתאריך השיבוץ.</p><div class="days"><span>ימים 0–6: כלום</span><span class="c">יום 7: משימה לרכז</span></div></div>
+      <div class="card"><h3>3. אחרי 21 ימים: מנהלת</h3><p>אם נשארו פחות מ-30 יום לדדליין, ההסלמה קורית כבר ביום 7.</p><div class="days"><span class="c">יום 7: רכז</span><span class="e">יום 21: מנהלת</span></div></div>
+      <div class="card"><h3>4. כל שלב קורה פעם אחת</h3><p>השלב שכבר בוצע נרשם על השיבוץ. ריצה של מחר רואה אותו ולא יוצרת משימה נוספת.</p><span class="api">Follow_Up_Stage__c</span><span class="api">Follow_Up_Date__c</span></div>
+      <div class="card"><h3>5. תאריך חדש? מתחילים מחדש</h3><p>אם הרכז קבע למועמד ראיון חדש אחרי המעקב, השלב מתאפס, וגם ההחמצה החדשה תקבל מעקב.</p><span class="api">Reset_Follow_Up</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>דוגמאות על רשומות קיימות בסביבה</h2>
+    <p class="note" style="margin-top:0">כל הדוגמאות מאזור צפון. ציר הזמן מראה מה התהליך היה עושה אילו רץ כל לילה לאורך כל התקופה. השם בכל דוגמה מקשר לרשומת השיבוץ בסביבה.</p>
+
+    <div class="case">
+      <h3>איתי רוזן: לא הגיע, ולא טופל</h3>
+      <p class="meta"><a href="https://techunity4.lightning.force.com/lightning/r/BenefitAssignment/0nD9k00000013CTEAY/view">BA-000000048</a> · Itay Rosen (NOR-0025) · ראיון אישי · הוזמן ל-1.12 בלוח ראיונות אישיים צפון</p>
+      <ol class="tl">
+        <li><time>1.12</time><div>איתי לא מגיע. הרכז לא מסמן אותו, ולכן לא נוצרת רשומת השתתפות.</div></li>
+        <li class="g"><time>2.12–7.12</time><div>ריצות לילה: עברו פחות מ-7 ימים. לא קורה כלום.</div></li>
+        <li class="c"><time>8.12</time><div>עברו 7 ימים: נוצרת משימה לרכז צפון.
+          <div class="rec n"><div class="rh">רשומה חדשה <span class="k">אובייקט =</span> <span class="ref">Task</span></div><ul>
+            <li><span class="ref">OwnerId</span> = רכז צפון <span class="h">(מי שאחראי למשימה)</span></li>
+            <li><span class="ref">WhatId</span> = <span class="ref">BA-000000048</span> <span class="h">(המשימה מקושרת לשיבוץ של איתי)</span></li>
+            <li><span class="ref">Priority</span> = <span class="ref">Normal</span> <span class="h">(עדיפות רגילה)</span></li>
+            <li><span class="ref">ActivityDate</span> = 10.12 <span class="h">(תאריך יעד: יומיים מהיום)</span></li></ul></div>
+          <div class="rec u"><div class="rh">עדכון רשומה קיימת <span class="k">אובייקט =</span> <span class="ref">BenefitAssignment</span> <span class="k">(השיבוץ של איתי)</span></div><ul>
+            <li><span class="ref">Follow_Up_Stage__c</span> = <span class="ref">Coordinator Notified</span> <span class="h">(הרכז קיבל הודעה)</span></li>
+            <li><span class="ref">Follow_Up_Date__c</span> = 8.12 <span class="h">(מתי זה קרה)</span></li></ul></div>
+        </div></li>
+        <li class="g"><time>9.12–21.12</time><div>ריצות לילה: השלב כבר רשום. לא נוצרת משימה נוספת.</div></li>
+        <li class="e"><time>22.12</time><div>עברו 21 יום: נוצרת משימת הסלמה למנהלת התוכנית.
+          <div class="rec n"><div class="rh">רשומה חדשה <span class="k">אובייקט =</span> <span class="ref">Task</span></div><ul>
+            <li><span class="ref">OwnerId</span> = <span class="ref">Program.OwnerId</span> <span class="h">(הבעלים של התוכנית, כלומר תמר)</span></li>
+            <li><span class="ref">WhatId</span> = <span class="ref">BA-000000048</span> <span class="h">(אותו שיבוץ)</span></li>
+            <li><span class="ref">Priority</span> = <span class="ref">High</span> <span class="h">(עדיפות גבוהה)</span></li>
+            <li><span class="ref">ActivityDate</span> = 24.12</li></ul></div>
+          <div class="rec u"><div class="rh">עדכון רשומה קיימת <span class="k">אובייקט =</span> <span class="ref">BenefitAssignment</span></div><ul>
+            <li><span class="ref">Follow_Up_Stage__c</span> = <span class="ref">Escalated to Program Manager</span> <span class="h">(הוסלם)</span></li>
+            <li><span class="ref">Follow_Up_Date__c</span> = 22.12</li></ul></div>
+        </div></li>
+        <li class="g"><time>מ-23.12</time><div>אין עוד פעולות על השיבוץ הזה.</div></li>
+      </ol>
+    </div>
+
+    <div class="case">
+      <h3>איתי רוזן, תרחיש שני: הרכז מתאם מחדש</h3>
+      <p class="meta">אותה רשומה. זה תרחיש של "מה אם", כדי להראות את כללים 1 ו-5.</p>
+      <ol class="tl">
+        <li class="c"><time>8.12</time><div>משימה לרכז, כמו בתרחיש הראשון.</div></li>
+        <li><time>10.12</time><div>הרכז מדבר עם איתי וקובע לו ראיון ב-15.12. נוצרת הזמנה חדשה.
+          <div class="rec n"><div class="rh">רשומה חדשה <span class="k">אובייקט =</span> <span class="ref">BenefitScheduleAssignment</span></div><ul>
+            <li><span class="ref">BenefitAssignmentId</span> = <span class="ref">BA-000000048</span> <span class="h">(השיבוץ של איתי)</span></li>
+            <li><span class="ref">BenefitScheduleId</span> = <span class="ref">Personal Interview - North</span> <span class="h">(הלוח)</span></li>
+            <li><span class="ref">StartDateTime</span> = 15.12 16:00 <span class="h">(התאריך החדש)</span></li></ul></div>
+        </div></li>
+        <li><time>11.12</time><div>ריצת לילה: ההזמנה האחרונה (15.12) מאוחרת מתאריך המעקב (8.12). השלב מתאפס.
+          <div class="rec u"><div class="rh">עדכון רשומה קיימת <span class="k">אובייקט =</span> <span class="ref">BenefitAssignment</span> <span class="k">צעד בתהליך =</span> <span class="ref">Reset_Follow_Up</span></div><ul>
+            <li><span class="ref">Follow_Up_Stage__c</span> = ריק <span class="h">(מתחילים מחדש)</span></li>
+            <li><span class="ref">Follow_Up_Date__c</span> = ריק</li></ul></div>
+        </div></li>
+        <li><time>15.12</time><div>איתי מגיע. הרכז מסמן אותו במסך, ונוצרת השתתפות.
+          <div class="rec n"><div class="rh">רשומה חדשה <span class="k">אובייקט =</span> <span class="ref">BenefitDisbursement</span></div><ul>
+            <li><span class="ref">BenefitAssignmentId</span> = <span class="ref">BA-000000048</span> <span class="h">(לאיזה שיבוץ)</span></li>
+            <li><span class="ref">BenefitSessionId</span> = יום הראיונות של 15.12 <span class="h">(באיזה יום)</span></li>
+            <li><span class="ref">DisbursementStatus</span> = <span class="ref">Completed</span> <span class="h">(הגיע)</span></li></ul></div>
+        </div></li>
+        <li><time>16.12</time><div>ריצת לילה: יש השתתפות. השיבוץ נסגר, ולא ייסרק יותר.
+          <div class="rec u"><div class="rh">עדכון רשומה קיימת <span class="k">אובייקט =</span> <span class="ref">BenefitAssignment</span> <span class="k">צעד בתהליך =</span> <span class="ref">Mark_Assignment_Completed</span></div><ul>
+            <li><span class="ref">Status</span> = <span class="ref">Completed</span> <span class="h">(השיבוץ הושלם, ולכן לא עובר יותר את הסינון)</span></li></ul></div>
+        </div></li>
+      </ol>
+    </div>
+
+    <div class="case">
+      <h3>עומר מלכה: מקרה ישן ביום ההפעלה</h3>
+      <p class="meta"><a href="https://techunity4.lightning.force.com/lightning/r/BenefitAssignment/0nD9k00000013COEAY/view">BA-000000043</a> · Omer Malka (NOR-0021) · ראיון אישי · הוזמן ל-17.11</p>
+      <ol class="tl">
+        <li><time>17.11</time><div>עומר לא מגיע. התהליך עדיין לא פעיל, אז אף אחד לא שם לב.</div></li>
+        <li class="e"><time>ריצה ראשונה</time><div>נניח שהתהליך מופעל ורץ ב-12.12. עברו 25 יום, והשלב ריק. לכן נוצרות <b style="display:inline">שתי משימות באותו לילה</b>: לרכז ולמנהלת.
+          <div class="rec n"><div class="rh">שתי רשומות חדשות <span class="k">אובייקט =</span> <span class="ref">Task</span></div><ul>
+            <li>משימה 1: <span class="ref">OwnerId</span> = רכז צפון, <span class="ref">Priority</span> = <span class="ref">Normal</span></li>
+            <li>משימה 2: <span class="ref">OwnerId</span> = <span class="ref">Program.OwnerId</span> (תמר), <span class="ref">Priority</span> = <span class="ref">High</span></li>
+            <li class="h">שתיהן מקושרות לשיבוץ <span class="ref">BA-000000043</span>, ונוצרות בפעולה אחת</li></ul></div>
+          <div class="rec u"><div class="rh">עדכון רשומה קיימת <span class="k">אובייקט =</span> <span class="ref">BenefitAssignment</span></div><ul>
+            <li><span class="ref">Follow_Up_Stage__c</span> = <span class="ref">Escalated to Program Manager</span></li>
+            <li><span class="ref">Follow_Up_Date__c</span> = 12.12</li></ul></div>
+        </div></li>
+        <li class="g"><time>13.12 ואילך</time><div>השלב הוא הסלמה. אין עוד פעולות.</div></li>
+      </ol>
+      <p class="note">כך ביום ההפעלה הרכזים לא מפספסים מקרים ישנים, והמנהלת רואה מיד את כל המקרים החמורים. בריצה הראשונה בסביבה זה יקרה ל-233 שיבוצים.</p>
+    </div>
+
+    <div class="case">
+      <h3>אביגיל אזולאי: מועמדת מדריכים עם שני ראיונות</h3>
+      <p class="meta"><a href="https://techunity4.lightning.force.com/lightning/r/BenefitAssignment/0nD9k00000013GiEAI/view">BA-000000311</a> · Avigail Azulay (NOR-0238) · ראיון קבוצתי · הוזמנה ל-27.11. את הראיון האישי שלה היא כבר עברה.</p>
+      <ol class="tl">
+        <li><time>ריצה הבאה</time><div>לשיבוץ של הראיון האישי יש השתתפות, ולכן הוא נסגר.
+          <div class="rec u"><div class="rh">עדכון רשומה קיימת <span class="k">אובייקט =</span> <span class="ref">BenefitAssignment</span> <span class="k">(הראיון האישי)</span></div><ul>
+            <li><span class="ref">Status</span> = <span class="ref">Completed</span></li></ul></div>
+        </div></li>
+        <li><time>27.11</time><div>אביגיל לא מגיעה לראיון הקבוצתי. לשיבוץ <span class="ref">BA-000000311</span> אין <span class="ref">BenefitDisbursement</span>.</div></li>
+        <li class="c"><time>4.12</time><div>עברו 7 ימים: משימה לרכז, רק על הראיון הקבוצתי.
+          <div class="rec n"><div class="rh">רשומה חדשה <span class="k">אובייקט =</span> <span class="ref">Task</span></div><ul>
+            <li><span class="ref">WhatId</span> = <span class="ref">BA-000000311</span> <span class="h">(השיבוץ של הראיון הקבוצתי בלבד)</span></li></ul></div>
+          <div class="rec u"><div class="rh">עדכון רשומה קיימת <span class="k">אובייקט =</span> <span class="ref">BenefitAssignment</span> <span class="k">(הראיון הקבוצתי)</span></div><ul>
+            <li><span class="ref">Follow_Up_Stage__c</span> = <span class="ref">Coordinator Notified</span></li></ul></div>
+        </div></li>
+        <li class="e"><time>18.12</time><div>עברו 21 יום: הסלמה למנהלת.
+          <div class="rec n"><div class="rh">רשומה חדשה <span class="k">אובייקט =</span> <span class="ref">Task</span></div><ul>
+            <li><span class="ref">OwnerId</span> = <span class="ref">Program.OwnerId</span>, <span class="ref">Priority</span> = <span class="ref">High</span></li></ul></div>
+          <div class="rec u"><div class="rh">עדכון רשומה קיימת <span class="k">אובייקט =</span> <span class="ref">BenefitAssignment</span></div><ul>
+            <li><span class="ref">Follow_Up_Stage__c</span> = <span class="ref">Escalated to Program Manager</span></li></ul></div>
+        </div></li>
+      </ol>
+      <p class="note">כל ראיון נדרש הוא שיבוץ נפרד, ולכן מועמדת שעברה ראיון אחד מתוך שניים עדיין נתפסת.</p>
+    </div>
+
+    <div class="case">
+      <h3>הילה דוד: שובצה, אבל אף פעם לא הוזמנה לתאריך</h3>
+      <p class="meta"><a href="https://techunity4.lightning.force.com/lightning/r/BenefitAssignment/0nD9k00000013CFEAY/view">BA-000000034</a> · Hila David (NOR-0014) · ראיון אישי · תאריך השיבוץ 24.10 · אין הזמנה לאף סדרה</p>
+      <ol class="tl">
+        <li><time>24.10</time><div>נקבע שהילה חייבת ראיון אישי, אבל אף אחד לא קבע לה תאריך.
+          <div class="rec"><div class="rh">רשומה קיימת <span class="k">אובייקט =</span> <span class="ref">BenefitAssignment</span></div><ul>
+            <li><span class="ref">AssignmentDate</span> = 24.10 <span class="h">(מכאן סופרים, כי אין הזמנה)</span></li>
+            <li>אין אף רשומת <span class="ref">BenefitScheduleAssignment</span> <span class="h">(לא הוזמנה לתאריך)</span></li></ul></div>
+        </div></li>
+        <li class="c"><time>31.10</time><div>עברו 7 ימים מתאריך השיבוץ: משימה לרכז, "לתאם לה ראיון".
+          <div class="rec n"><div class="rh">רשומה חדשה <span class="k">אובייקט =</span> <span class="ref">Task</span></div><ul>
+            <li><span class="ref">Description</span> = "Assigned, but never scheduled to an interview date" <span class="h">(הרכז רואה שצריך לקבוע תאריך)</span></li></ul></div>
+        </div></li>
+        <li class="e"><time>14.11</time><div>עברו 21 יום: הסלמה למנהלת.</div></li>
+      </ol>
+      <p class="note">זה המקרה של "שובץ לראיון שלא מתקיים" מדברי תמר. בסביבה יש 91 שיבוצים כאלה.</p>
+    </div>
+
+    <div class="case">
+      <h3>ועוד שתי רשומות לבדיקה מהירה</h3>
+      <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>מועמד</th><th>מצב</th><th>מה התהליך עושה</th></tr></thead>
+        <tbody>
+          <tr><td><a href="https://techunity4.lightning.force.com/lightning/r/BenefitAssignment/0nD9k00000013BzEAI/view">Talia Levi (NOR-0002)</a></td><td>רואיינה ב-8.11, יש השתתפות</td><td>בריצה הבאה השיבוץ נסגר</td></tr>
+          <tr><td><a href="https://techunity4.lightning.force.com/lightning/r/BenefitAssignment/0nD9k00000013BxEAI/view">Gal Baruch (NOR-0001)</a></td><td>מוזמן ל-31.1.2027, ראיון עתידי</td><td>כלום. אם לא יגיע, המעקב יתחיל ב-7.2</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>ההסבר הטכני</h2>
+
+    <h3 style="margin:0 0 6px">ההתחלה</h3>
+    <p style="margin:0 0 6px">תהליך מתוזמן שרץ כל יום ב-05:00 לפי אזור הזמן של הסביבה, על אובייקט השיבוצים. הסינון קורה עוד לפני שהתהליך מתחיל, ולכן שיבוצים סגורים לא נטענים בכלל:</p>
+<pre>Trigger:  Scheduled · Daily 05:00 (org time zone)
+Object:   BenefitAssignment
+Filters:  Status != 'Completed'
+          AND Status != 'Withdrawn'
+          AND ProgramEnrollmentId != null</pre>
+
+    <h3 style="margin:20px 0 10px">הצעדים בתהליך, לפי הסדר</h3>
+    <ol class="flowmap">
+      <li><b>קריאת ההגדרות</b><span class="api">Get_Settings → Interview_Follow_Up_Setting__mdt.Default</span>הספים: 7, 21, 30, 2, ושם סוג ההטבה: ראיון. אם אין הגדרות, התהליך עוצר.</li>
+      <li class="d"><b>האם השיבוץ רלוונטי?</b><span class="api">Check_In_Scope</span>רק אם סוג ההטבה הוא ראיון, וההרשמה לא בוטלה ולא נדחתה.<span class="api">$Record.Benefit.BenefitType.Name · $Record.ProgramEnrollment.Status</span></li>
+      <li class="d"><b>האם כבר רואיין?</b><span class="api">Get_Completed_Participation → Has_Participation</span>מחפש השתתפות בסטטוס הושלם. אם נמצאה, השיבוץ נסגר וזהו.<span class="api">Mark_Assignment_Completed</span></li>
+      <li><b>מאיזה תאריך סופרים?</b><span class="api">Get_Latest_Invitation (StartDateTime DESC) → Is_Scheduled</span>
+        <ul class="br"><li>יש הזמנה: סופרים מתאריך ההזמנה האחרונה.<span class="api">Set_Reference_From_Invitation</span></li><li>אין הזמנה: סופרים מתאריך השיבוץ.<span class="api">Set_Reference_From_Assignment</span></li></ul></li>
+      <li class="d"><b>צריך לפעול היום?</b><span class="api">Check_Due</span>
+        <ul class="br"><li>כן: ממשיכים לצעד הבא.<span class="api">fActionRequired = true</span></li><li>תואם מחדש ועוד לא בשל: מאפסים את השלב.<span class="api">Reset_Follow_Up</span></li><li>אחרת: לא עושים כלום.</li></ul></li>
+      <li><b>מי הרכז?</b><span class="api">Get_Region_Membership → ProgramCohort.Interview_Coordinator__c</span>אם אין אזור או אין רכז, המשימה הולכת למנהלת התוכנית, כדי שלא תאבד.<span class="api">Assign_Coordinator_Fallback → Program.OwnerId</span></li>
+      <li class="d"><b>רכז או הסלמה?</b><span class="api">Route_Follow_Up → Coordinator_Already_Notified</span>בהסלמה נבדק אם הרכז כבר קיבל משימה. אם לא, נוצרות שתיהן.</li>
+      <li class="w"><b>יצירת המשימות בבת אחת</b><span class="api">Add_Coordinator_Task / Add_Escalation_Task → varTasks → Create_Follow_Up_Tasks</span>המשימות נאספות לרשימה ונוצרות בפעולה אחת. כל משימה מקושרת לשיבוץ.<span class="api">Task.WhatId = BenefitAssignment.Id</span></li>
+      <li class="w"><b>רישום השלב</b><span class="api">Update_Follow_Up_Stage</span>רק אחרי שהמשימות נוצרו. אם היצירה נכשלה, השלב לא מתעדכן, ומחר התהליך ינסה שוב.</li>
+    </ol>
+
+    <h3 style="margin:20px 0 6px">הנוסחאות המרכזיות</h3>
+<pre>fDaysOverdue      = {!$Flow.CurrentDate} - {!varReferenceDate}
+fNeedsCoordinator = fDaysOverdue &gt;= Coordinator_Days__c          // 7
+fNeedsEscalation  = OR( fDaysOverdue &gt;= Escalation_Days__c,      // 21
+                        AND(fNeedsCoordinator,
+                            fDaysToDeadline &lt;= Deadline_Buffer_Days__c) )  // 30
+fRescheduledSinceFollowUp = AND( NOT(ISBLANK(Follow_Up_Date__c)),
+                                 varReferenceDate &gt; Follow_Up_Date__c )
+fStage            = IF(fRescheduledSinceFollowUp, "", TEXT(Follow_Up_Stage__c))
+fActionRequired   = OR( AND(fNeedsEscalation, fStage &lt;&gt; "Escalated to Program Manager"),
+                        AND(fNeedsCoordinator, ISBLANK(fStage)) )</pre>
+
+    <h3 style="margin:20px 0 6px">למה זה בטוח גם על 1,500 מועמדים ויותר</h3>
+    <div class="two">
+      <div class="card"><h3>הפלטפורמה מקבצת</h3><p>כל שיבוץ רץ כמופע נפרד של התהליך, אבל הפלטפורמה מריצה אותם במנות. פעולות שליפה, יצירה ועדכון מאוחדות לכל המנה. אין בתהליך לולאה על רשימה שמבצעת שאילתה בכל סיבוב.</p></div>
+      <div class="card"><h3>הסריקה מצטמצמת לבד</h3><p>שיבוץ שרואיין נסגר בריצה הראשונה ויוצא מהסינון. בכל לילה נסרקים רק שיבוצים פתוחים.</p></div>
+      <div class="card"><h3>בטוח להריץ שוב</h3><p>ההחלטה תלויה בשלב שנרשם על השיבוץ, ולא במשימות שכבר קיימות. ריצה כפולה באותו יום לא יוצרת כפילויות.</p></div>
+    </div>
+
+    <h3 style="margin:20px 0 6px">מגבלות ידועות, למסמך התכנון</h3>
+    <ul>
+      <li>שעת הריצה נקבעת לפי אזור הזמן של הסביבה (כאן UTC+2), ולא לפי UTC.</li>
+      <li>הבעלים של התוכנית חייב להיות משתמש ולא תור, כי משימה לא יכולה להיות שייכת לתור.</li>
+      <li>משימות פתוחות לא נסגרות אוטומטית כשהמועמד רואיין. זה שיפור טבעי להמשך.</li>
+      <li>שיבוץ שכבר הוסלם ואז תואם מחדש מתאפס כמו כל שיבוץ אחר. המנהלת תקבל הסלמה נוספת רק אם גם התאריך החדש יוחמץ ב-21 יום.</li>
+    </ul>
+  </div>
+</section>
+</div>
+
+<div class="view" id="v-discovery" hidden>
+<section class="band">
+  <div class="wrap">
+    <h2 style="font-size:clamp(26px,3.4vw,36px);margin-bottom:8px">רשומות האפיון: מה קיבלנו, מה הנחנו ומה הנחנו בצד</h2>
+    <p class="lead">המבחן מבקש להחליט על כל הערה של בעלי העניין: לקבל אותה כפשוטה, להניח הנחה ולציין אותה, או להניח אותה בצד. כאן מופיעות כל תשע ההערות, ולצד כל אחת ההחלטה, הדרך שבה טיפלנו בה, והמקום בפתרון.</p>
+    <div class="legend" style="margin-top:14px">
+      <span><i class="pill p-acc">קיבלנו</i>כמו שנאמר</span>
+      <span><i class="pill p-asm">הנחה</i>השלמנו פרט חסר וציינו אותו</span>
+      <span><i class="pill p-aside">בצד</i>לא בהיקף עכשיו</span>
+      <span><i class="pill s-done">בוצע</i></span>
+      <span><i class="pill s-plan">במשימה ב'</i></span>
+      <span><i class="pill s-doc">הרחבה</i></span>
+    </div>
+    <div class="tally">
+      <div><b>9</b>הערות אפיון</div>
+      <div><b>6</b>כבר מטופלות במודל או בתהליך המתוזמן</div>
+      <div><b>2</b>ייבנו במסך של משימה ב'</div>
+      <div><b>1</b>נדחתה להרחבה, עם בסיס נתונים מוכן</div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+
+    <div class="person">
+      <h2>תמר <small>מנהלת התוכנית</small></h2>
+
+      <div class="note-row">
+        <blockquote>"כולם מקבלים ראיון אחד. כמה מסלולים, מועמדי המדריכים-בהכשרה, מקבלים גם ראיון קבוצתי שני."</blockquote>
+        <div>
+          <h3>ראיון נדרש = שיבוץ נפרד <span class="pill p-acc">קיבלנו</span><span class="pill p-asm">הנחה</span><span class="pill s-done">בוצע</span></h3>
+          <p>שתי הטבות: ראיון אישי וראיון קבוצתי (שתי רשומות <span class="ref">Benefit</span>). לכל ראיון נדרש נוצר שיבוץ משלו (רשומת <span class="ref">BenefitAssignment</span> אחת לכל ראיון, מקושרת להרשמה של המועמד <span class="ref">ProgramEnrollment</span>), כך שלמדריך בהכשרה יש שניים (שתי רשומות <span class="ref">BenefitAssignment</span>). התהליך המתוזמן בודק כל שיבוץ בנפרד (כל רשומת <span class="ref">BenefitAssignment</span> היא ריצה נפרדת), ולכן מועמד שעבר רק ראיון אחד עדיין נתפס (לשיבוץ השני אין <span class="ref">BenefitDisbursement</span>).</p>
+          <span class="api">Benefit: Personal Interview, Group Interview (CIT)</span>
+          <span class="api">BenefitAssignment × 1 או × 2 לכל ProgramEnrollment</span>
+          <p><b>ההנחה:</b> המסלול נקבע בקליטה, והוא בא לידי ביטוי ביצירת השיבוץ השני (רשומת <span class="ref">BenefitAssignment</span> נוספת להטבה Group Interview (CIT)). אין שדה "מסלול" נפרד (לא הוספנו שדה כזה על <span class="ref">ProgramEnrollment</span>).</p>
+        </div>
+      </div>
+
+      <div class="note-row">
+        <blockquote>"אם זה יושב יותר משבוע, הרכז/ת שלו חייב/ת לטפל בזה. אם זה נמשך הרבה יותר, אני רוצה לדעת באופן אישי. יש לנו דדליין ומקומות לאייש."</blockquote>
+        <div>
+          <h3>שני שלבי מעקב, עם ספים שניתן לשנות <span class="pill p-acc">קיבלנו</span><span class="pill p-asm">הנחה</span><span class="pill s-done">בוצע</span></h3>
+          <p>"יותר משבוע" הוא 7 ימים, ואז משימה לרכז האזור (נוצרת רשומת <span class="ref">Task</span> שהבעלים שלה הוא הרכז, מקושרת לשיבוץ, והשיבוץ מקבל <span class="ref">Follow_Up_Stage__c = Coordinator Notified</span>). "הרבה יותר" לא הוגדר, ולכן הנחנו 21 יום, ואז משימה לתמר (רשומת <span class="ref">Task</span> בעדיפות <span class="ref">High</span>, והשיבוץ מקבל <span class="ref">Escalated to Program Manager</span>). בגלל הדדליין, מ-30 יום לפניו ההסלמה קורית כבר ביום 7 (לפי התאריך בשדה <span class="ref">Program.Intake_Deadline__c</span>).</p>
+          <span class="api">Interview_Follow_Up_Setting__mdt: 7 / 21 / 30</span>
+          <span class="api">רכז: ProgramCohort.Interview_Coordinator__c</span>
+          <span class="api">תמר: Program.OwnerId · דדליין: Program.Intake_Deadline__c</span>
+          <p><b>ההנחות:</b> 21 ו-30 הם מספרים שלנו, ולכן הם בהגדרות ולא בתוך התהליך (רשומת Default של <span class="ref">Interview_Follow_Up_Setting__mdt</span>). לכל אזור יש רכז אחד (שדה <span class="ref">Interview_Coordinator__c</span> על <span class="ref">ProgramCohort</span>). תמר היא הבעלים של רשומת התוכנית (<span class="ref">Program.OwnerId</span>).</p>
+        </div>
+      </div>
+
+      <div class="note-row">
+        <blockquote>"אני מדווחת על משפך המיון להנהלה ולתורמים: הגישו, רואיינו, הוחלט. כרגע המספרים האלה הם ניחוש."</blockquote>
+        <div>
+          <h3>המספרים אמינים עכשיו, הדוח עצמו בהמשך <span class="pill p-aside">בצד</span><span class="pill s-doc">הרחבה</span></h3>
+          <p>הבעיה של תמר היא שהנתונים לא אמינים. את זה פותרים משימות א' ו-ב': השתתפות נרשמת רק למי שהגיע (נוצרת <span class="ref">BenefitDisbursement</span> בסטטוס <span class="ref">Completed</span>), ואין צורך לנקות ידנית. לוח מחוונים הוא הרחבה אופציונלית במשימה ג' (דוח ולוח <span class="ref">Report / Dashboard</span>), ולכן הנחנו אותו בצד, אבל כל שלב במשפך כבר נספר מרשומה אחת:</p>
+          <span class="api">הגישו: ProgramEnrollment</span>
+          <span class="api">רואיינו: BenefitDisbursement (Completed) · BenefitAssignment.Status = Completed</span>
+          <span class="api">הוחלט: ProgramEnrollment.Status</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="person">
+      <h2>איתן <small>רכז ראיונות</small></h2>
+
+      <div class="note-row">
+        <blockquote>"אני צריך לסמן מי הגיע ומי לא, מהר, על מחשב נייד בין המפגשים, ולא לשבת בסוף היום ולשחזר הכול."</blockquote>
+        <div>
+          <h3>מסך אחד: בוחרים יום ראיונות ומסמנים <span class="pill p-acc">קיבלנו</span><span class="pill s-plan">במשימה ב'</span></h3>
+          <p>הרכז בוחר אזור (<span class="ref">ProgramCohort</span>), סדרה (<span class="ref">BenefitSchedule</span>) ויום ראיונות (<span class="ref">BenefitSession</span>). המסך מציג את המוזמנים לאותו יום (רשומות <span class="ref">BenefitScheduleAssignment</span> שהתאריך שלהן הוא היום הזה), והרכז מסמן מי הגיע (לכל מסומן נוצרת <span class="ref">BenefitDisbursement</span>). אפשר לשמור כמה פעמים במהלך היום, בלי ליצור כפילויות (לפני היצירה המסך בודק אם כבר יש השתתפות לאותו שיבוץ ולאותו יום ראיונות).</p>
+          <span class="api">ProgramCohort → BenefitSchedule (Program_Cohort__c) → BenefitSession</span>
+          <span class="api">המוזמנים: BenefitScheduleAssignment באותו תאריך</span>
+        </div>
+      </div>
+
+      <div class="note-row">
+        <blockquote>"לפעמים מועמד מעלה משהו בראיון: צריך סיוע כספי, התאמה, התנגשות בלו"ז לקיץ. אני לא רוצה שזה יאבד."</blockquote>
+        <div>
+          <h3>צורך מיוחד הופך לרשומה עם בעלים ותאריך <span class="pill p-acc">קיבלנו</span><span class="pill p-asm">הנחה</span><span class="pill s-plan">במשימה ב'</span></h3>
+          <p>במסך יהיה הסתעפות: הרכז בוחר את סוג הצורך וכותב פירוט, ונוצרת רשומה שמישהו אחראי עליה (רשומה עם בעלים ותאריך יעד, מקושרת למועמד). כך היא לא נשארת הערה חופשית.</p>
+          <p><b>ההנחה שעוד צריך לסגור:</b> סוג הרשומה, משימה (<span class="ref">Task</span>) או פנייה (<span class="ref">Case</span>), ולמי היא מנותבת. נחליט עליה בבניית משימה ב'.</p>
+        </div>
+      </div>
+
+      <div class="note-row">
+        <blockquote>"אי-הגעות חשובות לא פחות מהגעות. אם פשוט לא תיעדתי מישהו, זה צריך להיות שהוא לא הגיע, לא ששכחתי לרשום."</blockquote>
+        <div>
+          <h3>מי שלא סומן לא הגיע <span class="pill p-acc">קיבלנו</span><span class="pill s-done">בוצע במודל</span></h3>
+          <p>זו אפשרות א' שבחרנו: השתתפות נוצרת רק למי שסומן (<span class="ref">BenefitDisbursement</span> בסטטוס <span class="ref">Completed</span>). אין רשומה של "לא הגיע" (למי שלא סומן לא נוצרת שום רשומה), ולכן התהליך המתוזמן תופס את מי שלא סומן (שיבוץ <span class="ref">BenefitAssignment</span> שאין לו השתתפות).</p>
+          <span class="api">אין BenefitDisbursement = לא הגיע</span>
+          <p><b>הסתירה, ואיך היא נפתרת:</b> אם איתן שכח לסמן מישהו שהגיע, זה ייראה כמו אי-הגעה. אבל אחרי 7 ימים הוא יקבל משימת מעקב על המועמד (רשומת <span class="ref">Task</span>), יראה שהוא כן רואיין, ויתקן (יסמן אותו במסך, ותיווצר ההשתתפות החסרה <span class="ref">BenefitDisbursement</span>). בריצה הבאה השיבוץ ייסגר. הטעות מתגלה לבד ולא נעלמת.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="person">
+      <h2>פריה <small>מנהלת המערכת</small></h2>
+
+      <div class="note-row">
+        <blockquote>"אנא בנו על מה ש-NPC נותן לנו. אני צריכה לתחזק את זה, ואינני רוצה ערימה של אובייקטים מותאמים אישית."</blockquote>
+        <div>
+          <h3>אפס אובייקטים חדשים <span class="pill p-acc">קיבלנו</span><span class="pill s-done">בוצע</span></h3>
+          <p>כל המושגים יושבים על אובייקטים סטנדרטיים (<span class="ref">Program</span>, <span class="ref">ProgramEnrollment</span>, <span class="ref">BenefitAssignment</span>, <span class="ref">BenefitDisbursement</span> ועוד). הוספנו רק חמישה שדות, כל אחד עם הסבר בשדה עצמו (בשדה התיאור של השדה), וסוג הגדרות אחד לספים (<span class="ref">Interview_Follow_Up_Setting__mdt</span>). סוג ההגדרות הוא קונפיגורציה, לא אובייקט נתונים.</p>
+          <span class="api">5 שדות מותאמים · 1 Custom Metadata Type · 0 Custom Objects</span>
+          <span class="api">PermissionSet: Summer_Camp_Interviews</span>
+        </div>
+      </div>
+
+      <div class="note-row">
+        <blockquote>"במערכת הישנה תיעדנו דברים כאלה כ-program engagements וכ-service deliveries. אמרו לי ש-NPC עושה זאת אחרת."</blockquote>
+        <div>
+          <h3>טבלת מיפוי מהמודל הישן לחדש <span class="pill p-acc">קיבלנו</span><span class="pill s-done">בוצע</span></h3>
+          <p>כדי שפריה תוכל ללמוד את המודל דרך מה שהיא מכירה:</p>
+          <div class="scroll"><table>
+            <thead><tr><th>במערכת הישנה</th><th>ב-NPC</th></tr></thead>
+            <tbody>
+              <tr><td><span class="api">ProgramEngagement__c</span></td><td><span class="api">ProgramEnrollment</span></td></tr>
+              <tr><td><span class="api">Service__c</span></td><td><span class="api">Benefit</span></td></tr>
+              <tr><td><span class="api">ServiceSchedule__c</span></td><td><span class="api">BenefitSchedule</span></td></tr>
+              <tr><td><span class="api">ServiceSession__c</span></td><td><span class="api">BenefitSession</span></td></tr>
+              <tr><td><span class="api">ServiceParticipant__c</span></td><td><span class="api">BenefitScheduleAssignment</span></td></tr>
+              <tr><td><span class="api">ServiceDelivery__c</span></td><td><span class="api">BenefitDisbursement</span></td></tr>
+              <tr><td><span class="api">ProgramCohort__c</span></td><td><span class="api">ProgramCohort</span></td></tr>
+              <tr><td>אין מקבילה</td><td><span class="api">BenefitAssignment</span> (החובה לעבור ראיון)</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <div class="note-row">
+        <blockquote>"נטעין היסטוריה משנים קודמות בצובר בשלב כלשהו, וכמות המועמדים רק גדלה, אז אל תניחו שדברים קורים רשומה אחת בכל פעם."</blockquote>
+        <div>
+          <h3>אין אוטומציה שרצה על כל רשומה בשמירה <span class="pill p-acc">קיבלנו</span><span class="pill p-asm">הנחה</span><span class="pill s-done">בוצע</span></h3>
+          <p>לא הוספנו שום תהליך שמופעל בכל פעם שרשומה נשמרת (אין <span class="ref">Record-Triggered Flow</span> ואין <span class="ref">Apex Trigger</span>), ולכן טעינה בצובר לא מפעילה אוטומציה לכל רשומה. התהליך המתוזמן רץ במנות (הפלטפורמה מקבצת את הריצות לכל רשומת <span class="ref">BenefitAssignment</span>), בלי שאילתות בתוך לולאה, וסוגר שיבוצים שהושלמו כדי שהסריקה תצטמצם (<span class="ref">Status = Completed</span>, ואז הם לא עוברים את הסינון). נתוני ההדגמה עצמם נטענו בצובר, 375 מועמדים בכל טעינה (<span class="ref">Account</span>, <span class="ref">ProgramEnrollment</span>, <span class="ref">BenefitAssignment</span> ועוד).</p>
+          <p><b>ההנחה:</b> היסטוריה של שנים קודמות תיטען כשהשיבוצים כבר סגורים, כלומר עם סטטוס הושלם או בוטל (<span class="ref">BenefitAssignment.Status = Completed / Withdrawn</span>). כך התהליך המתוזמן לא יציף את הרכזים במשימות על מחזורים ישנים.</p>
+          <span class="api">BenefitAssignment.Status = Completed / Withdrawn</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+</div>
+
+<div class="view" id="v-taskc" hidden>
+<section class="band">
+  <div class="wrap">
+    <h2 style="font-size:clamp(26px,3.4vw,36px);margin-bottom:8px">משימה ג': ארבע ההרחבות</h2>
+    <p class="lead">משימה ג' משלימה את המחזור כולו: מועמד נקלט, מוזמן לפי לוח קבוע, הרכזים רואים את ההתקדמות, ובסוף מתקבלת החלטה. גם כאן הכול בנוי על אובייקטים סטנדרטיים, בכלי התהליכים, בלי קוד.</p>
+    <span class="status">מצב: שני התהליכים החדשים פעילים בסביבת הבדיקה, וגם הדוח ולוח המחוונים. הקליטה פעילה בגרסה 3, עם הזמנה ליום ראיונות.</span>
+    <div class="kpis">
+      <div class="k"><b>4</b>הרחבות, כולן נבנו ונבדקו</div>
+      <div><b>16</b>רכיבים חדשים בחבילת ההעברה</div>
+      <div><b>2</b>שדות חדשים, על המועמדות</div>
+      <div><b>0</b>אובייקטים מותאמים, ואפס קוד</div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>המחזור המלא, ואיפה כל הרחבה נכנסת</h2>
+    <ol class="route">
+      <li class="c"><span class="no">1</span><b>קליטה: המועמד נכנס למערכת</b><p>מסך אחד יוצר את כל מה שצריך: מועמד, מועמדות, שיוך לאזור, שיבוץ לכל ראיון נדרש, ולפי בחירה גם הזמנה ליום ראיונות.</p><span class="api">Applicant_Intake</span></li>
+      <li class="c"><span class="no">2</span><b>תזמון: ימי הראיונות נוצרים לבד</b><p>מגדירים בלוח ימים בשבוע ומספר מופעים, והמערכת יוצרת את כל ימי הראיונות.</p><span class="api">RecurrenceSchedule → BenefitSession</span></li>
+      <li><span class="no">3</span><b>יום הראיונות ומעקב</b><p>משימה ב' מסמנת מי הגיע, ומשימה א' רודפת אחרי מי שלא.</p><span class="api">Interview_Day_Attendance · Interview_Follow_Up_Daily</span></li>
+      <li class="c"><span class="no">4</span><b>לוח מחוונים: הרכזים רואים איפה עומדים</b><p>לפי אזור ולפי סוג ראיון: כמה ראיונות עדיין פתוחים וכמה הושלמו.</p><span class="api">Interview_Progress</span></li>
+      <li class="k"><span class="no">5</span><b>החלטה: מתקבל, רשימת המתנה או נדחה</b><p>כפתור בדף המועמדות, שמותר רק כשהראיונות הסתיימו.</p><span class="api">Record_Screening_Decision</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="case" style="border-top:0">
+      <h3>1. קליטת מועמד</h3>
+      <p class="meta">מסך שנפתח מלשונית "Applicant Intake". פרטים, אזור וראיונות, מסך בחירת יום לכל ראיון, ואישור.</p>
+    </div>
+    <ol class="flowmap">
+      <li><b>בדיקת הגדרות</b>לפני שמציגים משהו, התהליך מוודא שיש הגדרות, סוג ראיון וסוג רשומה של חשבון אישי. אם חסר משהו, מוצג מסך הסבר ולא נוצר כלום.<span class="api">Get_Settings · Get_Interview_Type · Get_Person_Record_Type</span></li>
+      <li class="d"><b>האם המועמד כבר קיים?</b>מחפשים חשבון אישי לפי הדוא"ל.
+        <ul class="br"><li>נמצא: משתמשים בו, ולא יוצרים חשבון כפול.</li><li>נמצא וכבר הגיש לאותה תוכנית: התהליך נעצר עם הודעה, כדי שלא תיווצר מועמדות כפולה.</li><li>לא נמצא: ייווצר חשבון חדש.</li></ul>
+        <span class="api">Get_Existing_Applicant (PersonEmail) · Get_Existing_Enrollment</span></li>
+      <li><b>אזור וראיונות</b>האזורים והראיונות נטענים מהתוכנית שנבחרה, ולא קבועים בתוך התהליך. מועמד למסלול המדריכים מסמן גם את הראיון הקבוצתי.<span class="api">ProgramCohort · Benefit (BenefitType = Interview)</span></li>
+      <li class="d"><b>בחירת יום ראיון (גרסה 2)</b>לכל ראיון שנבחר מוצג מסך עם ימי הראיונות בלוח של האזור: רק ימים מתוכננים, מתחילת היום והלאה, הקרוב ראשון. היום נכלל כדי שמועמד שמגיע ביום הראיונות בלי הרשמה ייקלט, יוזמן ויסומן. אפשר לבחור "Not yet" ולהזמין אחר כך. אם לאזור אין לוח לראיון הזה, זה נרשם ומדלגים.
+        <ul class="br"><li>הלוחות של האזור נקראים פעם אחת לפני הלולאה, כך שאין שאילתה בתוך הלולאה.</li><li>השעות של היום שנבחר נשמרות ישירות מהבחירה, בלי שאילתה נוספת.</li></ul>
+        <span class="api">Get_Region_Schedules → Loop_Choose → Choose_Day (BenefitSession: Scheduled, StartDateTime ≥ today)</span></li>
+      <li><b>מסך אישור</b>מציג את כל מה שייווצר, כולל האזור, הראיונות והיום שנבחר לכל ראיון. עד הלחיצה על "Save" לא נשמר כלום. כדי לשנות בחירה מתחילים מחדש, כי חזרה אחורה הייתה יוצרת הזמנה כפולה.</li>
+      <li class="w"><b>שמירה</b>חשבון (אם צריך), מועמדות בסטטוס הגיש, שיוך לאזור, ושיבוץ לכל ראיון שנבחר. השיבוצים נשמרים כולם יחד, בלי שמירה בתוך לולאה. כל כשל מבטל את כל מה שנשמר.
+        אחרי שהשיבוצים נשמרים, כל יום שנבחר מקושר לשיבוץ של אותו ראיון, וכל ההזמנות נשמרות יחד.
+        <span class="api">Person Account → ProgramEnrollment (Applied) → ProgramCohortMember → BenefitAssignment × n → BenefitScheduleAssignment</span>
+        <span class="api">Fault Path → Roll_Back_Changes → Error_Screen</span></li>
+    </ol>
+    <div class="rec n"><div class="rh">באג שנמצא בבדיקה ותוקן</div>בריצה הראשונה נוצרו מועמד ומועמדות, אבל אף שיבוץ. הסיבה: נוסחה שקוראת את תיבות הסימון מקבלת את שמות הראיונות ולא את המזהים שלהם. התיקון בודק את שניהם, ובריצה השנייה נוצרו שני השיבוצים.<span class="api" style="display:block;color:var(--mute)">fIsSelected</span></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="case">
+      <h3>2. מחזורי ראיונות קבועים</h3>
+      <p class="meta">בלי רכיב חדש: היכולת המובנית של ניהול התוכניות, במקום ליצור כל יום ראיונות ביד.</p>
+    </div>
+    <div class="rules">
+      <div class="card"><h3>מה מגדירים</h3><p>על לוח הראיונות: תדירות, ימים בשבוע, תאריך התחלה ומספר מופעים.</p><span class="api">RecurrenceSchedule</span><span class="api">ScheduleFrequency = Weekly</span></div>
+      <div class="card"><h3>איך יוצרים</h3><p>לוחצים על הכפתור הסטנדרטי בדף הלוח. המערכת יוצרת את כל ימי הראיונות ומסמנת את הלוח כמאושר.</p><span class="api">Approve &amp; Create Sessions</span></div>
+      <div class="card"><h3>הימים בשבוע</h3><p>נשמרים כמספר אחד שמחבר ערכים: שני 64, שלישי 32, רביעי 16, חמישי 8, שישי 4, שבת 2, ראשון 1. שלישי וראשון הם 33.</p><span class="api">ScheduleDayValue = 33</span></div>
+    </div>
+    <p style="margin-top:16px"><b>ההדגמה בסביבה:</b> לוח בדיקה של ראיון אישי, כל שבוע בימי ראשון ושלישי, 4 מופעים. נוצרו ארבעה ימי ראיונות:</p>
+    <div class="days"><span class="c">ראשון 7.3.2027</span><span class="c">שלישי 9.3.2027</span><span class="c">ראשון 14.3.2027</span><span class="c">שלישי 16.3.2027</span></div>
+    <p class="note">ללוח ההדגמה אין אזור, ולכן הוא לא מופיע במסכי הרכזים. כדי שמשימות א' ו-ב' יראו לוח קבוע, משייכים אותו לאזור כרגיל.</p>
+    <span class="api">BenefitSchedule: TEST Recurrence - Personal Interview</span>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="case">
+      <h3>3. לוח מחוונים לרכזים</h3>
+      <p class="meta">כמה ראיונות נדרשים עדיין פתוחים, וכמה הושלמו, לפי אזור ולפי סוג ראיון.</p>
+    </div>
+    <div class="qres">
+      <div class="k"><b>775</b>ראיונות הושלמו</div>
+      <div><b>990</b>ראיונות פתוחים</div>
+      <div><b>1,765</b>ראיונות שהוזמנו, כל אחד נספר פעם אחת</div>
+    </div>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>אזור</th><th>אישי: הושלם</th><th>אישי: פתוח</th><th>קבוצתי: הושלם</th><th>קבוצתי: פתוח</th></tr></thead>
+      <tbody>
+        <tr><td>מרכז</td><td class="n">153</td><td class="n">201</td><td class="n">43</td><td class="n">40</td></tr>
+        <tr><td>ירושלים</td><td class="n">164</td><td class="n">196</td><td class="n">28</td><td class="n">54</td></tr>
+        <tr><td>צפון</td><td class="n">159</td><td class="n">198</td><td class="n">45</td><td class="n">39</td></tr>
+        <tr><td>דרום</td><td class="n">151</td><td class="n">207</td><td class="n">32</td><td class="n">55</td></tr>
+      </tbody>
+    </table></div>
+    <div class="rules" style="margin-top:16px">
+      <div class="card"><h3>למה סוג דוח חדש</h3><p>לסוגי הדוחות הקיימים אין דרך להגיע לאזור. האזור נמצא על לוח הראיונות, ולכן הדוח מתחיל מההזמנה, ומגיע ממנה גם ללוח וגם לשיבוץ.</p><span class="api">BenefitScheduleAssignment → BenefitSchedule.Program_Cohort__c</span><span class="api">→ BenefitAssignment.Status</span></div>
+      <div class="card"><h3>בלי ספירה כפולה</h3><p>למועמד שתוזמן מחדש יש כמה הזמנות. הדוח סופר שיבוצים שונים ולא הזמנות, כך שכל ראיון נספר פעם אחת. המספרים זהים לשאילתה ישירה.</p><span class="api">Unique Count: BenefitAssignment.Name</span></div>
+      <div class="card"><h3>מה נבנה</h3><p>דוח מטריצה, ולוח מחוונים עם שני תרשימים: לפי אזור, ולפי סוג ראיון. כל צופה רואה את הנתונים לפי ההרשאות שלו.</p><span class="api">Invited_vs_Completed_by_Region</span><span class="api">Interview_Progress (LoggedInUser)</span></div>
+    </div>
+    <p class="note">מגבלה: שיבוץ שעוד לא הוזמן לאף יום ראיונות לא נספר, כי אין לו עדיין אזור. עם שבוע נוסף הייתי מוסיף שדה אזור על השיבוץ עצמו.</p>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="case">
+      <h3>4. החלטה בסיום המיון</h3>
+      <p class="meta">כפתור "Record Screening Decision" בדף המועמדות. המסך מציג כמה ראיונות הושלמו וכמה עוד פתוחים.</p>
+    </div>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>החלטה</th><th>מתי מותר</th><th>הסטטוס שנשמר</th><th>מה עוד קורה</th></tr></thead>
+      <tbody>
+        <tr><td><b>מתקבל</b></td><td>רק כשכל הראיונות הושלמו</td><td><span class="api">In Progress</span></td><td>אין סטטוס "התקבל" במועמדות. "בתהליך" פירושו שהמועמד ממשיך הלאה, ותאריך ההחלטה מבדיל אותו ממי שעוד מחכה.</td></tr>
+        <tr><td><b>רשימת המתנה</b></td><td>רק כשכל הראיונות הושלמו</td><td><span class="api">Waitlisted</span></td><td>כלום.</td></tr>
+        <tr><td><b>נדחה</b></td><td>תמיד</td><td><span class="api">Denied</span></td><td>הראיונות הפתוחים נסגרים כמבוטלים, כדי שמשימה א' תפסיק לשלוח עליהם מעקב.</td></tr>
+      </tbody>
+    </table></div>
+    <p>בכל החלטה נשמרים גם תאריך ההחלטה וההערות של המחליט. השמירה נעשית בפעולה אחת, וכל כשל מבטל אותה.</p>
+    <span class="api">ProgramEnrollment.Decision_Date__c · ProgramEnrollment.Decision_Notes__c</span>
+    <span class="api">Decision_Allowed → Update_Enrollment → Withdraw_Needed → Update_Withdrawn</span>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>הבדיקות בסביבה, 13 בדצמבר 2026</h2>
+    <ol class="tl">
+      <li><time>קליטה 1</time><div>נועה Intake-Test, אזור צפון. נוצרו חשבון, מועמדות ושיוך לאזור, אבל לא שיבוצים. מכאן נמצא הבאג.<span class="api">11X9k0000001kX3EAI</span></div></li>
+      <li><time>קליטה 2</time><div>יואב Intake-Test, אזור דרום, שני ראיונות. אחרי התיקון נוצרו שני שיבוצים.<span class="api">BA-000001872 · BA-000001873</span></div></li>
+      <li class="e"><time>קבלה</time><div>ניסיון לקבל את יואב נחסם, כי שני הראיונות שלו פתוחים. לא נשמר כלום.</div></li>
+      <li class="c"><time>דחייה</time><div>יואב נדחה. המועמדות עברה לנדחה, ושני הראיונות נסגרו כמבוטלים.<span class="api">Status = Denied · BenefitAssignment.Status = Withdrawn × 2</span></div></li>
+      <li><time>קבלה</time><div>טליה לוי (NOR-0002) השלימה את הראיון שלה, והתקבלה.<span class="api">Status = In Progress · Decision_Date__c = 2026-12-13</span></div></li>
+      <li class="c"><time>קליטה 3</time><div>גרסה 2: ליאור Intake-Test, אזור דרום. הראיון האישי הוזמן ל-15.12, הקבוצתי נשאר "Not yet". נוצרו שני שיבוצים והזמנה אחת, וליאור מופיע ברשימת המוזמנים של אותו יום. הדוח עלה מ-1,765 ל-1,766.<span class="api">BA-000001875 → Personal Interview - South-Lior Intake-Test-2026-12-15</span></div></li>
+      <li class="g"><time>לוח</time><div>הדוח נבדק מול שאילתה ישירה: 775 הושלמו ו-990 פתוחים, זהה.</div></li>
+    </ol>
+    <p class="note">לא נבדק עדיין: קליטה של מועמד שכבר קיים במערכת.</p>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>16 הרכיבים החדשים</h2>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>סוג</th><th>רכיב</th><th>מה הוא עושה</th></tr></thead>
+      <tbody>
+        <tr><td>תהליך</td><td><span class="api">Applicant_Intake</span></td><td>קליטת מועמד</td></tr>
+        <tr><td>תהליך</td><td><span class="api">Record_Screening_Decision</span></td><td>החלטה בסיום המיון</td></tr>
+        <tr><td>שדה</td><td><span class="api">ProgramEnrollment.Decision_Date__c</span></td><td>תאריך ההחלטה, לקריאה בלבד</td></tr>
+        <tr><td>שדה</td><td><span class="api">ProgramEnrollment.Decision_Notes__c</span></td><td>הערות להחלטה</td></tr>
+        <tr><td>דף ולשונית</td><td><span class="api">Applicant_Intake</span></td><td>הדף שמריץ את הקליטה, והלשונית שפותחת אותו</td></tr>
+        <tr><td>כפתור</td><td><span class="api">ProgramEnrollment.Record_Screening_Decision</span></td><td>מריץ את ההחלטה מדף המועמדות</td></tr>
+        <tr><td>פריסה</td><td><span class="api">ProgramEnrollment-Program Enrollment Layout</span></td><td>מציגה את הכפתור ואת אזור ההחלטה</td></tr>
+        <tr><td>סוג דוח</td><td><span class="api">Interview_Invitations</span></td><td>הזמנות, עם האזור דרך הלוח</td></tr>
+        <tr><td>דוח ותיקייה</td><td><span class="api">Summer_Camp_Interviews/Invited_vs_Completed_by_Region</span></td><td>פתוחים מול הושלמו</td></tr>
+        <tr><td>לוח מחוונים ותיקייה</td><td><span class="api">Summer_Camp_Dashboards/Interview_Progress</span></td><td>שני תרשימים לרכזים</td></tr>
+        <tr><td>אפליקציה</td><td><span class="api">standard__ProgramManagementConsole</span></td><td>הלשוניות של הקליטה, המועמדויות, יום הראיונות ולוחות המחוונים באפליקציה</td></tr>
+        <tr><td>דף</td><td><span class="api">Program_Enrollment_Record_Page</span></td><td>דף המועמדות, בלי כרטיס הסיכום שמציג אפסים</td></tr>
+        <tr><td>דף</td><td><span class="api">Benefit_Assignment_Record_Page4</span></td><td>דף השיבוץ, עם רשימת ההזמנות לימי ראיונות</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">דף ולשונית נספרים כשני רכיבים, וכך גם כל דוח ולוח מחוונים עם התיקייה שלו. ערכת ההרשאות הקיימת עודכנה עם השדות והלשונית החדשים.</p>
+  </div>
+</section>
+</div>
+
+<div class="view" id="v-components" hidden>
+<section class="band">
+  <div class="wrap">
+    <h2 style="font-size:clamp(26px,3.4vw,36px);margin-bottom:8px">כל הרכיבים, ואיך מגיעים לכל אוטומציה</h2>
+    <p class="lead">כל מה שנבנה בסביבת הבדיקה, ושעובר בחבילת ההעברה. כל המסכים נמצאים באפליקציה "Program Management".</p>
+    <span class="status">מצב: שלושה תהליכים פעילים. התהליך היומי של משימה א' לא פעיל, עד אישור להפעלה.</span>
+    <div class="kpis">
+      <div class="k"><b>35</b>רכיבים בחבילת ההעברה</div>
+      <div><b>4</b>תהליכים</div>
+      <div><b>12</b>שדות מותאמים</div>
+      <div><b>0</b>אובייקטים מותאמים, ואפס קוד</div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>איך מגיעים לכל תהליך</h2>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>תהליך</th><th>משימה</th><th>מצב</th><th>איך מגיעים</th></tr></thead>
+      <tbody>
+        <tr><td><b>מעקב יומי</b><span class="api">Interview_Follow_Up_Daily</span></td><td>א'</td><td>לא פעיל</td><td>אין לו מסך. אחרי הפעלה הוא רץ לבד כל יום ב-07:00, והתוצאות מופיעות כמשימות אצל הרכזים.<br>כדי לפתוח אותו: <b dir="ltr">Setup → Flows → Interview Follow-Up Daily</b>. כדי לבדוק בלי להפעיל: <b>Debug</b> בבונה התהליכים.<span class="api">Schedule-Triggered Flow · Daily</span></td></tr>
+        <tr><td><b>נוכחות ביום ראיונות</b><span class="api">Interview_Day_Attendance</span></td><td>ב'</td><td>פעיל, גרסה 5</td><td>דרך 1: לשונית <b>Interview Day</b>, ובוחרים לוח ותאריך.<br>דרך 2: פותחים יום ראיונות ולוחצים על <b>Record Attendance</b>.<span class="api">Tab: Interview_Day · Action: BenefitSession.Record_Attendance</span></td></tr>
+        <tr><td><b>קליטת מועמד</b><span class="api">Applicant_Intake</span></td><td>ג'</td><td>פעיל, גרסה 3</td><td>לשונית <b>Applicant Intake</b>.<span class="api">Tab: Applicant_Intake</span></td></tr>
+        <tr><td><b>החלטה בסיום המיון</b><span class="api">Record_Screening_Decision</span></td><td>ג'</td><td>פעיל, גרסה 1</td><td>לשונית <b>Program Enrollments</b>, פותחים מועמדות ולוחצים על <b>Record Screening Decision</b>.<span class="api">Action: ProgramEnrollment.Record_Screening_Decision</span></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>כלים נוספים, שאינם תהליכים</h2>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>כלי</th><th>משימה</th><th>איך מגיעים</th></tr></thead>
+      <tbody>
+        <tr><td><b>לוח מחוונים לרכזים</b><span class="api">Interview_Progress</span></td><td>ג'</td><td>לשונית <b>Dashboards</b> ← תיקייה <b>Summer Camp Dashboards</b> ← <b>Interview Progress</b>.</td></tr>
+        <tr><td><b>דוח פתוחים מול הושלמו</b><span class="api">Invited_vs_Completed_by_Region</span></td><td>ג'</td><td>לשונית <b>Reports</b> ← תיקייה <b>Summer Camp Interviews</b>. אפשר גם ללחוץ על תרשים בלוח המחוונים.</td></tr>
+        <tr><td><b>יצירת ימי ראיונות קבועים</b><span class="api">RecurrenceSchedule</span></td><td>ג'</td><td>פותחים לוח ראיונות, מגדירים ימים בשבוע ומספר מופעים, ולוחצים על <b>Approve &amp; Create Sessions</b>. זה כפתור סטנדרטי, בלי רכיב חדש.</td></tr>
+        <tr><td><b>הגדרות המעקב</b><span class="api">Interview_Follow_Up_Setting__mdt</span></td><td>א'</td><td><b dir="ltr">Setup → Custom Metadata Types → Interview Follow-Up Setting → Manage Records → Default</b>. כאן משנים ימים וספים, בלי לגעת בתהליך.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>35 הרכיבים בחבילת ההעברה</h2>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>#</th><th>סוג</th><th>רכיב</th><th>מה הוא עושה</th><th>משימה</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>סוג הגדרות<span class="api">Custom Metadata Type</span></td><td><span class="api">Interview_Follow_Up_Setting__mdt</span></td><td>הגדרות המעקב, בלי ערכים קבועים בתוך התהליך</td><td>א'</td></tr>
+        <tr><td>2</td><td>שדה<span class="api">Custom Field</span></td><td><span class="api">BenefitSchedule.Program_Cohort__c</span></td><td>משייך לוח ראיונות לאזור</td><td>א'</td></tr>
+        <tr><td>3</td><td>שדה<span class="api">Custom Field</span></td><td><span class="api">ProgramCohort.Interview_Coordinator__c</span></td><td>הרכז של האזור</td><td>א'</td></tr>
+        <tr><td>4</td><td>שדה<span class="api">Custom Field</span></td><td><span class="api">Program.Intake_Deadline__c</span></td><td>תאריך סגירת המחזור</td><td>א'</td></tr>
+        <tr><td>5</td><td>שדה<span class="api">Custom Field</span></td><td><span class="api">BenefitAssignment.Follow_Up_Stage__c</span></td><td>שלב המעקב</td><td>א'</td></tr>
+        <tr><td>6</td><td>שדה<span class="api">Custom Field</span></td><td><span class="api">BenefitAssignment.Follow_Up_Date__c</span></td><td>תאריך המעקב האחרון</td><td>א'</td></tr>
+        <tr><td>7</td><td>שדה הגדרות<span class="api">Custom Field</span></td><td><span class="api">Interview_Follow_Up_Setting__mdt.Benefit_Type_Name__c</span></td><td>שם סוג הראיון</td><td>א'</td></tr>
+        <tr><td>8</td><td>שדה הגדרות<span class="api">Custom Field</span></td><td><span class="api">Interview_Follow_Up_Setting__mdt.Coordinator_Days__c</span></td><td>אחרי כמה ימים משימה לרכז</td><td>א'</td></tr>
+        <tr><td>9</td><td>שדה הגדרות<span class="api">Custom Field</span></td><td><span class="api">Interview_Follow_Up_Setting__mdt.Escalation_Days__c</span></td><td>אחרי כמה ימים הסלמה</td><td>א'</td></tr>
+        <tr><td>10</td><td>שדה הגדרות<span class="api">Custom Field</span></td><td><span class="api">Interview_Follow_Up_Setting__mdt.Deadline_Buffer_Days__c</span></td><td>כמה ימים לפני הסגירה מסלימים</td><td>א'</td></tr>
+        <tr><td>11</td><td>שדה הגדרות<span class="api">Custom Field</span></td><td><span class="api">Interview_Follow_Up_Setting__mdt.Task_Due_In_Days__c</span></td><td>תוך כמה ימים המשימה צריכה להיסגר</td><td>א'</td></tr>
+        <tr><td>12</td><td>רשומת הגדרות<span class="api">Interview Follow-Up Setting</span></td><td><span class="api">Default</span></td><td>הערכים: Interview · 7 · 21 · 30 · 2</td><td>א'</td></tr>
+        <tr><td>13</td><td>תהליך<span class="api">Flow Definition</span></td><td><span class="api">Interview_Follow_Up_Daily</span></td><td>המעקב היומי</td><td>א'</td></tr>
+        <tr><td>14</td><td>תהליך<span class="api">Flow Definition</span></td><td><span class="api">Interview_Day_Attendance</span></td><td>מסך הנוכחות ביום ראיונות</td><td>ב'</td></tr>
+        <tr><td>15</td><td>דף<span class="api">Lightning Page</span></td><td><span class="api">Interview_Day</span></td><td>הדף שמריץ את מסך הנוכחות</td><td>ב'</td></tr>
+        <tr><td>16</td><td>לשונית<span class="api">Tab</span></td><td><span class="api">Interview_Day</span></td><td>הלשונית שפותחת את הדף</td><td>ב'</td></tr>
+        <tr><td>17</td><td>כפתור<span class="api">Action</span></td><td><span class="api">BenefitSession.Record_Attendance</span></td><td>מריץ את הנוכחות מדף יום ראיונות</td><td>ב'</td></tr>
+        <tr><td>18</td><td>פריסה<span class="api">Page Layout</span></td><td><span class="api">BenefitSession-Benefit Session Layout</span></td><td>מציגה את הכפתור</td><td>ב'</td></tr>
+        <tr><td>19</td><td>סט הרשאות<span class="api">Permission Set</span></td><td><span class="api">Summer_Camp_Interviews</span></td><td>גישה לשדות, ללשוניות ולתהליכים</td><td>כולן</td></tr>
+        <tr><td>20</td><td>שדה<span class="api">Custom Field</span></td><td><span class="api">ProgramEnrollment.Decision_Date__c</span></td><td>תאריך ההחלטה</td><td>ג'</td></tr>
+        <tr><td>21</td><td>שדה<span class="api">Custom Field</span></td><td><span class="api">ProgramEnrollment.Decision_Notes__c</span></td><td>הערות להחלטה</td><td>ג'</td></tr>
+        <tr><td>22</td><td>תהליך<span class="api">Flow Definition</span></td><td><span class="api">Applicant_Intake</span></td><td>קליטת מועמד והזמנה ליום ראיונות</td><td>ג'</td></tr>
+        <tr><td>23</td><td>תהליך<span class="api">Flow Definition</span></td><td><span class="api">Record_Screening_Decision</span></td><td>החלטה בסיום המיון</td><td>ג'</td></tr>
+        <tr><td>24</td><td>דף<span class="api">Lightning Page</span></td><td><span class="api">Applicant_Intake</span></td><td>הדף שמריץ את הקליטה</td><td>ג'</td></tr>
+        <tr><td>25</td><td>לשונית<span class="api">Tab</span></td><td><span class="api">Applicant_Intake</span></td><td>הלשונית שפותחת את הדף</td><td>ג'</td></tr>
+        <tr><td>26</td><td>כפתור<span class="api">Action</span></td><td><span class="api">ProgramEnrollment.Record_Screening_Decision</span></td><td>מריץ את ההחלטה מדף המועמדות</td><td>ג'</td></tr>
+        <tr><td>27</td><td>פריסה<span class="api">Page Layout</span></td><td><span class="api">ProgramEnrollment-Program Enrollment Layout</span></td><td>מציגה את הכפתור ואת אזור ההחלטה</td><td>ג'</td></tr>
+        <tr><td>28</td><td>סוג דוח<span class="api">Report Type</span></td><td><span class="api">Interview_Invitations</span></td><td>הזמנות, עם האזור דרך הלוח</td><td>ג'</td></tr>
+        <tr><td>29</td><td>תיקיית דוחות<span class="api">Report Folder</span></td><td><span class="api">Summer_Camp_Interviews</span></td><td>תיקיית הדוחות</td><td>ג'</td></tr>
+        <tr><td>30</td><td>דוח<span class="api">Report</span></td><td><span class="api">Invited_vs_Completed_by_Region</span></td><td>פתוחים מול הושלמו, לפי אזור וסוג ראיון</td><td>ג'</td></tr>
+        <tr><td>31</td><td>תיקיית לוחות<span class="api">Dashboard Folder</span></td><td><span class="api">Summer_Camp_Dashboards</span></td><td>תיקיית לוחות המחוונים</td><td>ג'</td></tr>
+        <tr><td>32</td><td>לוח מחוונים<span class="api">Dashboard</span></td><td><span class="api">Interview_Progress</span></td><td>שני תרשימים לרכזים</td><td>ג'</td></tr>
+        <tr><td>33</td><td>אפליקציה<span class="api">Lightning App</span></td><td><span class="api">standard__ProgramManagementConsole</span></td><td>הלשוניות של הקליטה, המועמדויות, יום הראיונות ולוחות המחוונים</td><td>ג'</td></tr>
+        <tr><td>34</td><td>דף<span class="api">Lightning Page</span></td><td><span class="api">Program_Enrollment_Record_Page</span></td><td>דף המועמדות, בלי כרטיס הסיכום שמציג אפסים</td><td>ג'</td></tr>
+        <tr><td>35</td><td>דף<span class="api">Lightning Page</span></td><td><span class="api">Benefit_Assignment_Record_Page4</span></td><td>דף השיבוץ, עם רשימת ההזמנות לימי ראיונות</td><td>ג'</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">התהליכים מגיעים לסביבת הייצור לא פעילים, ומפעילים אותם אחרי ההעברה. לפני ההעלאה צריך לפרוס שוב את התהליך היומי כטיוטה, כדי שתיכנס הגרסה עם השעה 07:00.</p>
+  </div>
+</section>
+</div>
+
+<div class="view" id="v-queries" hidden>
+<section class="band">
+  <div class="wrap">
+    <h2 style="font-size:clamp(26px,3.4vw,36px);margin-bottom:8px">שאילתות לבדיקת הנתונים</h2>
+    <p class="lead">שאילתות מוכנות להעתקה. אפשר להריץ אותן בחלון השאילתות של כלי הפיתוח, או משורת הפקודה. כל שאילתה הורצה על סביבת הבדיקה, והתוצאות שלה מופיעות מתחתיה.</p>
+    <p class="note">התוצאות נכונות ל-13 בדצמבר 2026, אחרי הריצה של התהליך המתוזמן.</p>
+  </div>
+</section>
+<section class="band" style="padding-top:0">
+  <div class="wrap" id="qlist"></div>
+</section>
+</div>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const W=240,H=132,X=c=>20+c*270,Y=r=>20+r*190;
+const B=[
+ {id:'acc',c:0,r:0,g:'sea',he:'מועמד/ת',api:'Account (Person Account)',f:['IsPersonAccount = true','FirstName, LastName']},
+ {id:'pe',c:0,r:1,g:'sea',he:'הרשמה / מועמדות',api:'ProgramEnrollment',f:['AccountId','ProgramId','Status, ApplicationDate']},
+ {id:'pcm',c:1,r:1,g:'sea',he:'שיוך מועמד לאזור',api:'ProgramCohortMember',f:['ProgramEnrollmentId','ProgramCohortId']},
+ {id:'prg',c:2,r:0,g:'tan',he:'תוכנית מחנות הקיץ',api:'Program',f:['OwnerId = מנהלת התוכנית','StartDate, EndDate','Intake_Deadline__c ★']},
+ {id:'coh',c:2,r:1,g:'tan',he:'אזור / סבב ראיונות',api:'ProgramCohort',f:['ProgramId','Interview_Coordinator__c ★']},
+ {id:'usr',c:3,r:1,g:'tan',he:'רכז/ת ומנהלת תוכנית',api:'User',f:['רכז: דרך האזור','מנהלת: בעלי התוכנית']},
+ {id:'uom',c:3,r:0,g:'tan',he:'יחידת מידה',api:'UnitOfMeasure',f:['Name = Interviews']},
+ {id:'bt',c:4,r:0,g:'tan',he:'קטגוריה: ראיון',api:'BenefitType',f:['UnitofMeasureId','ProcessType = ProgramManagement']},
+ {id:'ben',c:4,r:2,g:'tan',he:'ראיון המיון (פעילות)',api:'Benefit',f:['BenefitTypeId','ProgramId','אישי / קבוצתי']},
+ {id:'ba',c:1,r:2,g:'mag',he:'שובץ להתראיין',api:'BenefitAssignment',f:['BenefitId','ProgramEnrollmentId','EnrolleeId → Account','Follow_Up_Stage__c ★']},
+ {id:'bsa',c:2,r:2,g:'grey',he:'הזמנה לסבב בתאריך',api:'BenefitScheduleAssignment',f:['BenefitAssignmentId','BenefitScheduleId','StartDateTime']},
+ {id:'sch',c:3,r:2,g:'grey',he:'סדרת ראיונות',api:'BenefitSchedule',f:['BenefitId','Program_Cohort__c ★']},
+ {id:'ses',c:3,r:3,g:'grey',he:'"ראיון" מתוזמן',api:'BenefitSession',f:['BenefitScheduleId','StartDateTime','Status']},
+ {id:'dis',c:1,r:3,g:'mag',he:'"השתתפות"',api:'BenefitDisbursement',f:['BenefitAssignmentId','BenefitSessionId','DisbursementStatus = Completed','RecipientId → Account']}
+];
+// edges: [points], custom?, key?  (arrow points at the parent)
+const E=[
+ [[140,210],[140,152]],
+ [[220,210],[220,180],[600,180],[600,152]],
+ [[290,276],[260,276]],
+ [[530,276],[560,276]],
+ [[680,210],[680,152]],
+ [[800,276],[830,276],1],
+ [[760,152],[760,192],[950,192],[950,210]],
+ [[1100,86],[1070,86]],
+ [[1220,400],[1220,152]],
+ [[1120,400],[1120,168],[790,168],[790,152]],
+ [[330,400],[330,370],[140,370],[140,342]],
+ [[500,532],[500,562],[1200,562],[1200,532],0,1],
+ [[560,466],[530,466],0,1],
+ [[800,466],[830,466]],
+ [[1070,466],[1100,466]],
+ [[870,400],[870,370],[740,370],[740,342],1],
+ [[950,590],[950,532]],
+ [[410,590],[410,532],0,1],
+ [[530,656],[830,656],0,1]
+];
+const fill={sea:'var(--sea)',tan:'var(--tan)',grey:'var(--grey)',mag:'var(--mag)'};
+let s='<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>'
+ +'<marker id="ahi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker>'
+ +'<marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--brown)"/></marker>'
+ +'<marker id="ahm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mag)"/></marker></defs>';
+for(const e of E){
+  const pts=e.filter(p=>Array.isArray(p)),cus=e[pts.length]===1,key=e[pts.length+1]===1;
+  const col=cus?'var(--brown)':key?'var(--mag)':'var(--ink)',m=cus?'ahc':key?'ahm':'ahi';
+  s+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="${key?2.6:1.6}" ${cus?'stroke-dasharray="6 4"':''} marker-end="url(#${m})"/>`;
+}
+for(const b of B){
+  const x=X(b.c),y=Y(b.r),cx=x+W/2,k=b.g==='mag';
+  s+=`<g><rect x="${x}" y="${y}" width="${W}" height="${H}" rx="8" fill="var(--box)" stroke="${k?'var(--mag)':'var(--ink)'}" stroke-width="${k?2.4:1.2}"/>`
+   +`<path d="M${x} ${y+8}a8 8 0 0 1 8-8h${W-16}a8 8 0 0 1 8 8v42h-${W}z" fill="${fill[b.g]}"/>`
+   +`<text x="${cx}" y="${y+22}" text-anchor="middle" direction="rtl" font-family="Heebo,Arial" font-size="15" font-weight="800" fill="${k?'#fff':'var(--ink)'}">${esc(b.he)}</text>`
+   +`<text x="${cx}" y="${y+42}" text-anchor="middle" direction="ltr" font-family="Overpass Mono,Consolas,monospace" font-size="12.5" font-weight="600" fill="${k?'#fff':'var(--ink)'}">${esc(b.api)}</text>`;
+  b.f.forEach((t,i)=>{const c=t.includes('★');s+=`<text x="${cx}" y="${y+70+i*17}" text-anchor="middle" font-family="Heebo,Arial" font-size="12.5" fill="${c?'var(--brown)':'var(--mute)'}" ${/[א-ת]/.test(t)?'direction="rtl"':'direction="ltr"'}>${esc(t)}</text>`});
+  s+='</g>';
+}
+document.getElementById('erd').innerHTML=s;
+
+const G=[
+ ['מועמד/ת','Account (Person Account)','המועמד עצמו. אדם יחיד, ולכן חשבון אישי ולא משק בית','1,500',0],
+ ['תוכנית מחנות הקיץ (מחזור קליטה)','Program','Summer Camps 2027. הבעלים של הרשומה היא מנהלת התוכנית, שמקבלת את ההסלמות','1',0],
+ ['הרשמה / מועמדות','ProgramEnrollment','מועמדות לתוכנית: הוגש, שלב, החלטה','1,500',0],
+ ['אזור, מחנה או סבב ראיונות','ProgramCohort','ארבעה אזורים: צפון, מרכז, דרום, ירושלים. לכל אזור רכז','4',0],
+ ['שיוך מועמד לאזור','ProgramCohortMember','קושר את ההרשמה לאזור','1,500',0],
+ ['קטגוריה חוצת תוכניות','BenefitType','Interview','1',0],
+ ['יחידת מידה','UnitOfMeasure','Interviews. הסביבה דורשת יחידה לסוג ההטבה','1',0],
+ ['פעילות שהתוכנית מספקת: ראיון המיון','Benefit','ראיון אישי (לכולם) וראיון קבוצתי (מסלול מדריכים בהכשרה)','2',0],
+ ['שובץ לראיון נדרש','BenefitAssignment','ראיון צפוי. אחד לרוב, שניים במסלול מדריכים. עליו רץ התהליך המתוזמן','1,856',1],
+ ['סבב ראיונות','BenefitSchedule','סדרה לכל סוג ראיון בכל אזור','8',0],
+ ['ההזמנה לתאריך','BenefitScheduleAssignment','מקשר ראיון צפוי לסדרה, עם שעת הראיון שנקבעה','1,765',0],
+ ['"ראיון" מתוזמן','BenefitSession','תאריך ושעה של יום ראיונות. הרכז בוחר אותו במסך','204',0],
+ ['"השתתפות"','BenefitDisbursement','נוצרת רק למי שהגיע, בסטטוס Completed, ומקושרת לראיון','773',1],
+ ['רכז/ת ומנהלת תוכנית','User','מקבלי משימות המעקב וההסלמה','—',0],
+ ['משימת מעקב','Task','תיווצר על ידי התהליך המתוזמן לרכז או למנהלת','—',0]
+];
+document.getElementById('gloss').innerHTML=G.map(r=>`<tr${r[4]?' class="key"':''}><td>${esc(r[0])}</td><td><span class="api">${esc(r[1])}</span></td><td>${esc(r[2])}</td><td class="n">${esc(r[3])}</td></tr>`).join('');
+
+const C=[
+ ['Program_Cohort__c','BenefitSchedule','אין קשר מובנה בין סדרת ראיונות לאזור. בלעדיו הרכז לא יכול לבחור במסך "ראיונות של איזה אזור"'],
+ ['Interview_Coordinator__c','ProgramCohort','לאזור אין שדה בעלים. זה המקום שאליו מנותבות משימות המעקב'],
+ ['Intake_Deadline__c','Program','הדדליין לגיבוש המחזור. נפרד מתאריך הסיום של התוכנית עצמה, ומשמש להסלמה'],
+ ['Follow_Up_Stage__c','BenefitAssignment','השלב שאליו הגיע המעקב. כל שלב קורה פעם אחת, וכך אין מעקבים כפולים'],
+ ['Follow_Up_Date__c','BenefitAssignment','מתי התהליך קידם את השלב בפעם האחרונה']
+];
+document.getElementById('custom').innerHTML=C.map(r=>`<tr><td><span class="api">${esc(r[0])}</span> <span class="tag c">★ מותאם</span></td><td><span class="api">${esc(r[1])}</span></td><td>${esc(r[2])}</td></tr>`).join('');
+
+// ---- end-to-end example: [step no, title, text, api lines[], style ('k' key, 'c' custom, '')]
+const S1=[
+ [1,'פותחים את מחזור הקליטה','תמר יוצרת את "מחנות קיץ 2027" עם דדליין ב-31 במרץ.',['Program','Intake_Deadline__c ★'],''],
+ [2,'מגדירים מה זה "ראיון"','קטגוריה כללית בשם ראיון, שנספרת ביחידות של ראיונות.',['BenefitType','UnitOfMeasure'],''],
+ [3,'מגדירים את הראיונות של התוכנית','ראיון אישי לכולם, וראיון קבוצתי למסלול מדריכים.',['Benefit'],''],
+ [4,'מחלקים לאזורים','נוצרת קבוצת צפון, ואיתן נקבע כרכז שלה.',['ProgramCohort','Interview_Coordinator__c ★ → User'],''],
+ [5,'פותחים לוח ראיונות לצפון','"ראיונות אישיים בצפון", כל ראשון ושלישי.',['BenefitSchedule','Program_Cohort__c ★'],''],
+ [6,'נוצרים ימי הראיונות בלוח','אחד מהם: יום ראשון, 2 בדצמבר, 16:00–20:00.',['BenefitSession'],'']
+];
+const S2=[
+ [7,'נועה נוצרת כמועמדת','נועה כהן מחיפה.',['Account (Person Account)'],''],
+ [8,'נועה נרשמת לתוכנית','"נועה הגישה מועמדות למחנות קיץ 2027."',['ProgramEnrollment'],''],
+ [9,'נועה משויכת לאזור','"ההרשמה של נועה שייכת לקבוצת צפון."',['ProgramCohortMember'],''],
+ [10,'נקבע שנועה חייבת ראיון אישי','זו החובה, עדיין בלי תאריך.',['BenefitAssignment'],'k'],
+ [11,'נועה מוזמנת לתאריך','"הראיון האישי של נועה נקבע ל-2 בדצמבר, בלוח של צפון."',['BenefitScheduleAssignment','StartDateTime'],'']
+];
+const S3=[
+ [12,'איתן פותח את המסך במחשב הנייד','הוא בוחר צפון, ראיון אישי, 2 בדצמבר. המסך מציג את כל המוזמנים לאותו יום, וביניהם נועה.',['Screen Flow'],'']
+];
+const S4=[
+ [13,'איתן מסמן "הגיעה" ושומר','נוצרת רשומת השתתפות, מקושרת לחובה וליום הראיון.',['BenefitDisbursement','DisbursementStatus = Completed','BenefitSessionId'],'k']
+];
+const S5=[
+ [13,'איתן לא מסמן אותה','לא נוצרת שום רשומה, וזה בכוונה.',['—'],''],
+ [14,'9 בדצמבר: מעקב לרכז','התהליך רואה חובה בלי השתתפות. נועה בצפון, והרכז של צפון הוא איתן, ולכן נוצרת לו משימה: לאתר ולתאם מחדש.',['Task','Follow_Up_Stage__c = Coordinator Notified'],'c'],
+ [15,'23 בדצמבר: הסלמה למנהלת','עדיין אין השתתפות, ולכן נוצרת משימה לתמר, הבעלים של התוכנית.',['Task → Program.OwnerId','Follow_Up_Stage__c = Escalated to Program Manager'],'c']
+];
+const step=r=>`<li class="${r[4]}"><span class="no">${r[0]}</span><b>${esc(r[1])}</b><p>${esc(r[2])}</p>${r[3].map(a=>`<span class="api">${esc(a)}</span>`).join('')}</li>`;
+[['r1',S1],['r2',S2],['r3',S3],['r4',S4],['r5',S5]].forEach(([id,a])=>{document.getElementById(id).innerHTML=a.map(step).join('')});
+
+const T=[
+ ['1','נפתח מחזור קליטה','Program'],['2','הוגדרה קטגוריית ראיון','BenefitType'],['2','יחידת מידה: ראיונות','UnitOfMeasure'],
+ ['3','הוגדר ראיון אישי','Benefit'],['4','נוצר אזור צפון','ProgramCohort'],['4','איתן רכז, תמר מנהלת','User'],
+ ['5','נפתח לוח ראיונות לצפון','BenefitSchedule'],['6','נקבע יום ראיונות ב-2 בדצמבר','BenefitSession'],
+ ['7','נועה נוצרה','Account'],['8','נועה נרשמה','ProgramEnrollment'],['9','נועה שויכה לצפון','ProgramCohortMember'],
+ ['10','נועה חייבת ראיון אישי','BenefitAssignment'],['11','נועה הוזמנה ל-2 בדצמבר','BenefitScheduleAssignment'],
+ ['13','נועה הגיעה','BenefitDisbursement'],['14–15','נועה לא הגיעה: מעקב והסלמה','Task']
+];
+document.getElementById('sum').innerHTML=T.map(r=>`<tr${/BenefitAssignment$|BenefitDisbursement/.test(r[2])?' class="key"':''}><td class="n" style="text-align:start">${esc(r[0])}</td><td>${esc(r[1])}</td><td><span class="api">${esc(r[2])}</span></td></tr>`).join('');
+
+// ---- queries tab: {t title, d text, api lines, sql, res [[num,label,key]], cols, rows, after}
+const Q=[
+ {t:'שיבוצים שאין להם אף השתתפות',
+  d:'כל הראיונות הנדרשים שלא נוצרה להם אף רשומת השתתפות. השאילתה משתמשת בתת-שאילתה: היא לוקחת את כל מזהי השיבוצים שמופיעים ברשומות השתתפות, ומחזירה רק את השיבוצים שלא ברשימה.',
+  api:['BenefitAssignment','NOT IN (SELECT BenefitAssignmentId FROM BenefitDisbursement)'],
+  sql:`SELECT Name, Enrollee.Name, Benefit.Name, Status,
+       Follow_Up_Stage__c, Follow_Up_Date__c
+FROM BenefitAssignment
+WHERE Id NOT IN (SELECT BenefitAssignmentId FROM BenefitDisbursement)
+ORDER BY Name`,
+  res:[['1,084','שיבוצים בלי השתתפות',1],['1,082','מהם ראיונות',0],['2','שיבוצים מנתוני הדוגמה של הסביבה',0]],
+  cols:['שיבוץ','מועמד','ראיון','סטטוס','שלב מעקב'],
+  rows:[['BA-000000016','Gal Baruch (NOR-0001)','Personal Interview','Enrolled','—'],
+        ['BA-000000017','Gal Baruch (NOR-0001)','Group Interview (CIT)','Enrolled','—'],
+        ['BA-000000019','Eyal Biton (NOR-0003)','Personal Interview','Enrolled','—']],
+  after:'בסביבה יש שני שיבוצים שלא שייכים למחנות הקיץ, מנתוני הדוגמה של הסביבה. כדי לראות רק ראיונות, מוסיפים סינון לפי סוג ההטבה:',
+  sql2:`SELECT Name, Enrollee.Name, Benefit.Name, Status, Follow_Up_Stage__c
+FROM BenefitAssignment
+WHERE Benefit.BenefitType.Name = 'Interview'
+  AND Id NOT IN (SELECT BenefitAssignmentId FROM BenefitDisbursement)
+ORDER BY Name`,
+  res2:[['1,082','ראיונות בלי השתתפות',1],['873','ראיון אישי',0],['209','ראיון קבוצתי',0]]}
+];
+const res=a=>`<div class="qres">${a.map(r=>`<div${r[2]?' class="k"':''}><b>${esc(r[0])}</b>${esc(r[1])}</div>`).join('')}</div>`;
+const code=s=>`<div class="qcode"><button type="button" data-copy>העתקה</button><pre>${esc(s)}</pre></div>`;
+document.getElementById('qlist').innerHTML=Q.map((q,i)=>`<div class="q">
+ <h3><span class="qn">${i+1}</span>${esc(q.t)}</h3>
+ <p>${esc(q.d)}</p>${q.api.map(a=>`<span class="api">${esc(a)}</span>`).join('')}
+ ${code(q.sql)}${res(q.res)}
+ ${q.rows?`<div class="scroll"><table class="stack"><thead><tr>${q.cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${q.rows.map(r=>`<tr>${r.map((c,j)=>`<td>${j===0||j===2||j===3?`<span class="api">${esc(c)}</span>`:esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note">שלוש השורות הראשונות מתוך התוצאה.</p>`:''}
+ ${q.after?`<p style="margin-top:14px">${esc(q.after)}</p>${code(q.sql2)}${res(q.res2)}`:''}
+</div>`).join('');
+document.getElementById('qlist').addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(!b)return;
+  navigator.clipboard.writeText(b.nextElementSibling.textContent).then(()=>{b.textContent='הועתק';setTimeout(()=>b.textContent='העתקה',1500)},()=>{b.textContent='לא הועתק'})});
+
+// ---- tabs routed on #erd / #example
+const views=['erd','example','flow','discovery','taskc','components','queries'];
+const show=()=>{const h=location.hash.slice(1),v=views.includes(h)?h:'erd';
+  views.forEach(x=>{document.getElementById('v-'+x).hidden=x!==v});
+  document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});};
+window.addEventListener('hashchange',()=>{show();window.scrollTo(0,0)});
+show();
+}
+</script>
+</body>
+</html>
