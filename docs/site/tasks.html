@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>משימות לביצוע – מחנות קיץ</title>
+<style>
+:root{--ink:#14243a;--mute:#5a6b80;--line:#e1e7ef;--bg:#f4f6fa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Arial,sans-serif}
+.hero{background:linear-gradient(135deg,#12305a 0%,#2c5aa0 60%,#3f7fd1 100%);color:#fff;padding:34px 18px 70px}
+.hero .in{max-width:900px;margin:0 auto}
+.hero h1{margin:0 0 6px;font-size:clamp(26px,5vw,38px);line-height:1.2}
+.hero p{margin:0;opacity:.85;font-size:17px}
+.dl{display:inline-block;margin-top:16px;background:#fff;color:#12305a;font-weight:700;text-decoration:none;padding:7px 16px;border-radius:999px;font-size:14px}
+.wrap{max-width:900px;margin:-46px auto 0;padding:0 18px 44px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:26px}
+.kpi{background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 4px 14px rgba(18,48,90,.10)}
+.kpi b{display:block;font-size:30px;line-height:1.1;color:#12305a}
+.kpi span{color:var(--mute);font-size:14px}
+.sec{margin:0 0 22px}
+.sec h2{display:flex;align-items:center;gap:10px;font-size:20px;margin:0 0 10px}
+.sec h2 i{width:12px;height:28px;border-radius:6px;background:var(--c);flex:none}
+.sec h2 small{font-size:13px;font-weight:600;color:var(--c);background:var(--cb);border-radius:999px;padding:2px 10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.card{background:#fff;border-radius:12px;padding:13px 15px;border-top:4px solid var(--c);box-shadow:0 2px 8px rgba(18,48,90,.06);display:flex;flex-direction:column;break-inside:avoid}
+.card .h{display:flex;align-items:flex-start;gap:8px}
+.card .h b{flex:1;font-size:16.5px;line-height:1.35}
+.ok{flex:none;width:22px;height:22px;border-radius:50%;background:#1f9d55;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+.card p{margin:5px 0 0;color:var(--mute);font-size:14.5px}
+.card .warn{color:#9a5b00;background:#fdf3e1;border-radius:6px;padding:3px 8px;font-size:13px;margin-top:7px}
+.meta{margin-top:auto;padding-top:9px;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.d{font-size:12px;color:var(--mute);margin-inline-end:auto}
+.chip{direction:ltr;font:11.5px Consolas,"Courier New",monospace;color:#7a3e12;background:#f6f1ea;border-radius:5px;padding:1px 6px}
+.infra{--c:#2c5aa0;--cb:#e8f0fb}
+.a{--c:#1f9d55;--cb:#e6f5ec}
+.b{--c:#d98a00;--cb:#fdf1dc}
+.c{--c:#7c4dcc;--cb:#f0eafb}
+.docs{--c:#5a6b80;--cb:#edf0f4}
+.out{margin:10px 2px 0;color:var(--mute);font-size:14px}
+a.lnk{color:#2c5aa0;font-size:13.5px;font-weight:600;text-decoration:none}
+@media (max-width:640px){.kpis{grid-template-columns:1fr 1fr}}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff;font-size:14px}
+  .hero{padding:20px 18px 54px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .dl{display:none}
+  .card,.kpi{box-shadow:none;border:1px solid var(--line);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cards{grid-template-columns:1fr 1fr}
+  .sec{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="hero"><div class="in">
+  <h1>משימות לביצוע</h1>
+  <p>מעקב ראיונות למחנות הקיץ · Salesforce · הכול בוצע</p>
+</div></div>
+
+<div class="wrap">
+  <div class="kpis">
+    <div class="kpi"><b>12</b><span>משימות</span></div>
+    <div class="kpi"><b>30</b><span>רכיבים</span></div>
+    <div class="kpi"><b>4</b><span>תהליכים אוטומטיים</span></div>
+    <div class="kpi"><b>0</b><span>אובייקטים מותאמים</span></div>
+  </div>
+
+  <div class="sec infra">
+    <h2><i></i>תשתית<small>3 משימות</small></h2>
+    <div class="cards">
+      <div class="card"><div class="h"><b>מודל נתונים</b><span class="ok">✓</span></div>
+        <p>רק אובייקטים סטנדרטיים. נוספו 3 שדות: אזור, רכז ותאריך סגירה.</p>
+        <div class="meta"><span class="d">11.12</span><span class="chip">BenefitSession</span><span class="chip">BenefitDisbursement</span></div></div>
+      <div class="card"><div class="h"><b>הרשאות</b><span class="ok">✓</span></div>
+        <p>סט הרשאות אחד לרכזים ולמנהלת התוכנית.</p>
+        <div class="meta"><span class="d">13.12</span><span class="chip">Summer_Camp_Interviews</span></div></div>
+      <div class="card"><div class="h"><b>נתוני דמו</b><span class="ok">✓</span></div>
+        <p>כ-1,500 מועמדים, אזורים וימי ראיונות לבדיקה.</p>
+        <div class="meta"><span class="d">11.12</span><span class="chip">scripts/apex</span></div></div>
+    </div>
+  </div>
+
+  <div class="sec a">
+    <h2><i></i>משימה א': מעקב יומי<small>3 משימות</small></h2>
+    <div class="cards">
+      <div class="card"><div class="h"><b>תהליך יומי</b><span class="ok">✓</span></div>
+        <p>כל בוקר ב-07:00: אחרי 7 ימים בלי ראיון, משימה לרכז. אחרי 21 ימים, הסלמה למנהלת.</p>
+        <div class="warn">נשאר טיוטה, לא פעיל</div>
+        <div class="meta"><span class="d">11.12</span><span class="chip">Interview_Follow_Up_Daily</span><a class="lnk" href="/flow">פירוט ←</a></div></div>
+      <div class="card"><div class="h"><b>הגדרות הימים</b><span class="ok">✓</span></div>
+        <p>הספים, כמו 7 ו-21 ימים, שמורים בהגדרה שאפשר לשנות בלי לגעת בתהליך.</p>
+        <div class="meta"><span class="d">11.12</span><span class="chip">Interview_Follow_Up_Setting__mdt</span></div></div>
+      <div class="card"><div class="h"><b>שדות מעקב</b><span class="ok">✓</span></div>
+        <p>זוכרים מה כבר נשלח, כדי שלא תיפתח משימה כפולה.</p>
+        <div class="meta"><span class="d">11.12</span><span class="chip">Follow_Up_Stage__c</span></div></div>
+    </div>
+  </div>
+
+  <div class="sec b">
+    <h2><i></i>משימה ב': יום הראיונות<small>2 משימות</small></h2>
+    <div class="cards">
+      <div class="card"><div class="h"><b>מסך נוכחות</b><span class="ok">✓</span></div>
+        <p>הרכז מסמן מי הגיע ושומר. השתתפות נרשמת רק למי שהגיע.</p>
+        <div class="meta"><span class="d">13.12</span><span class="chip">Interview_Day_Attendance</span><a class="lnk" href="/taskb">פירוט ←</a></div></div>
+      <div class="card"><div class="h"><b>לשונית וכפתור</b><span class="ok">✓</span></div>
+        <p>פותחים מהלשונית Interview Day, או מהכפתור ברשומת יום הראיונות.</p>
+        <div class="meta"><span class="d">13.12</span><span class="chip">Record_Attendance</span></div></div>
+    </div>
+  </div>
+
+  <div class="sec c">
+    <h2><i></i>משימה ג': שתי הרחבות<small>3 משימות</small></h2>
+    <div class="cards">
+      <div class="card"><div class="h"><b>קליטת מועמד</b><span class="ok">✓</span></div>
+        <p>ממלאים פעם אחת, והמערכת יוצרת את כל הרשומות.</p>
+        <div class="meta"><span class="d">13.12</span><span class="chip">Applicant_Intake</span><a class="lnk" href="/taskc">פירוט ←</a></div></div>
+      <div class="card"><div class="h"><b>החלטה על המועמד</b><span class="ok">✓</span></div>
+        <p>מתקבל, רשימת המתנה או נדחה, בלחיצה אחת.</p>
+        <div class="meta"><span class="d">13.12</span><span class="chip">Record_Screening_Decision</span></div></div>
+      <div class="card"><div class="h"><b>אפליקציה ודפים</b><span class="ok">✓</span></div>
+        <p>3 לשוניות חדשות באפליקציה, ודפי רשומה מסודרים.</p>
+        <div class="meta"><span class="d">14.12</span><span class="chip">ProgramManagementConsole</span></div></div>
+    </div>
+    <p class="out">נשארו בחוץ, בכוונה: ימי ראיונות קבועים, לוח מחוונים לרכזים והעברת ההיסטוריה. <a class="lnk" href="/taskc">למה ←</a></p>
+  </div>
+
+  <div class="sec docs">
+    <h2><i></i>תיעוד ומסירה<small>משימה אחת</small></h2>
+    <div class="cards">
+      <div class="card"><div class="h"><b>רשימת רכיבים לחבילה</b><span class="ok">✓</span></div>
+        <p>30 רכיבים, ומה לעשות לפני ואחרי ההעלאה.</p>
+        <div class="meta"><span class="d">14.12</span><span class="chip">Change Set</span></div></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

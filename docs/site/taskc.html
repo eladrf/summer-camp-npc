@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>משימה ג': שתי הרחבות – מחנות קיץ</title>
+<style>
+:root{--ink:#14243a;--mute:#5a6b80;--line:#d5dde8;--bg:#f6f8fb;--box:#fff;--blue:#2c5aa0;--blue-bg:#eaf1fb;--green:#1f7a4d;--green-bg:#e9f6ef;--amber:#9a5b00;--amber-bg:#fdf3e1;--red:#b3261e;--red-bg:#fcebe9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Segoe UI",Arial,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:32px 18px 44px}
+h1{font-size:clamp(24px,4vw,32px);margin:0 0 6px;line-height:1.25}
+.sub{color:var(--mute);margin:0 0 26px;font-size:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:var(--box);border:1.5px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;font-size:15px;flex:none}
+.card h2{font-size:19px;margin:0}
+.card p{margin:0;color:var(--mute);font-size:15.5px}
+.where{margin-top:auto;padding-top:12px;font-size:14px}
+.where .loc{display:inline-block;background:var(--blue-bg);color:var(--blue);border-radius:7px;padding:3px 10px}
+.where .loc::before{content:"איפה: ";font-weight:700}
+.code{display:block;direction:ltr;text-align:right;font:12px Consolas,"Courier New",monospace;color:#7a3e12;margin-top:6px}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.pill{border-radius:20px;padding:2px 11px;font-size:14px;font-weight:600;border:1.5px solid}
+.ok{background:var(--green-bg);color:var(--green);border-color:#b9dcc8}
+.wait{background:var(--amber-bg);color:var(--amber);border-color:#ecd3a6}
+.no{background:var(--red-bg);color:var(--red);border-color:#efc2bd}
+.out{margin-top:26px}.out h3{font-size:19px;margin:0 0 10px}.out li{margin:0 0 8px;color:var(--mute);font-size:15.5px}.out li b{color:var(--ink)}
+.rule{margin-top:8px;font-size:14.5px;color:var(--ink)}
+@media (max-width:640px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>משימה ג': שתי הרחבות</h1>
+  <p class="sub">בחרתי בשתיים שסוגרות את שני קצוות המשפך: "הגישו" ו"הוחלט".</p>
+
+  <div class="grid">
+    <div class="card">
+      <div class="top"><span class="n">1</span><h2>קליטת מועמד</h2></div>
+      <p>ממלאים את פרטי המועמד פעם אחת. המערכת יוצרת את כל הרשומות, משייכת לאזור, ואפשר גם להזמין אותו ליום ראיונות.</p>
+      <div class="where"><span class="loc">לשונית Applicant Intake</span><span class="code">Applicant_Intake</span></div>
+    </div>
+
+    <div class="card">
+      <div class="top"><span class="n">2</span><h2>החלטה על המועמד</h2></div>
+      <p>בסוף המיון בוחרים אחת משלוש:</p>
+      <div class="pills"><span class="pill ok">מתקבל</span><span class="pill wait">רשימת המתנה</span><span class="pill no">נדחה</span></div>
+      <p class="rule">מתקבל או רשימת המתנה: רק אחרי שכל הראיונות הושלמו.</p>
+      <div class="where"><span class="loc">כפתור בדף המועמדות</span><span class="code">Record_Screening_Decision</span></div>
+    </div>
+  </div>
+
+  <div class="out">
+    <h3>מה השארתי בחוץ ולמה</h3>
+    <ul>
+      <li><b>ימי ראיונות קבועים:</b> יכולת מובנית של המערכת שמופעלת בהגדרה בלבד, בלי בנייה. מפעילים אותה כשתאריכי הסבבים ידועים.</li>
+      <li><b>לוח מחוונים לרכזים:</b> אין אזור על השיבוץ, ולכן מי שעוד לא הוזמן לא היה נספר באזור שלו. לוח עם מספרים חלקיים מטעה, אז הוא יבוא אחרי שיתווסף שדה אזור.</li>
+      <li><b>העברת ההיסטוריה:</b> צריך קודם דוגמה מהנתונים הישנים, וזה לא משנה את עבודת הרכזים בעונה הזו.</li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>משימה א': התהליך היומי – מחנות קיץ</title>
+<style>
+:root{--ink:#14243a;--mute:#5a6b80;--line:#c9d3e0;--bg:#f6f8fb;--box:#fff;--blue:#2c5aa0;--blue-bg:#eaf1fb;--green:#1f7a4d;--green-bg:#e6f4ec;--amber:#9a5b00;--amber-bg:#fdf1dc;--red:#b3261e;--red-bg:#fbe7e5;--grey-bg:#eef1f5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Arial,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:28px 18px 40px}
+h1{font-size:clamp(22px,4vw,30px);margin:0 0 6px;line-height:1.25}
+.sub{color:var(--mute);margin:0 0 22px}
+.api{display:block;direction:ltr;text-align:right;font:12.5px/1.4 Consolas,"Courier New",monospace;color:#7a3e12;margin-top:4px;overflow-wrap:anywhere}
+.flow{display:flex;flex-direction:column;align-items:stretch}
+.step{background:var(--box);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px}
+.step b{display:block;font-size:17px}
+.start{background:var(--blue);color:#fff;border-color:var(--blue)}
+.start .api{color:#dbe6f7}
+.q{background:var(--blue-bg);border-color:var(--blue);border-style:dashed}
+.q b::before{content:"?  ";color:var(--blue)}
+.arrow{align-self:center;width:2px;height:22px;background:var(--line);position:relative;margin:2px 0}
+.arrow::after{content:"";position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);border:6px solid transparent;border-top-color:var(--line);border-bottom:0}
+.arrow span{position:absolute;right:10px;top:2px;font-size:13px;color:var(--mute);white-space:nowrap}
+.fork{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.fork .side{grid-column:3}
+.yes{font-size:13px;color:var(--mute);white-space:nowrap}
+.yes::after{content:" ←"}
+.out{border-radius:10px;padding:10px 12px;border:1.5px solid}
+.ok{background:var(--green-bg);border-color:var(--green)}
+.ok b{color:var(--green)}
+.none{background:var(--grey-bg);border-color:var(--line)}
+.warn{background:var(--amber-bg);border-color:var(--amber)}
+.warn b{color:var(--amber)}
+.esc{background:var(--red-bg);border-color:var(--red)}
+.esc b{color:var(--red)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.out b{display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lbl{display:inline-block;font-size:12px;font-weight:700;border-radius:20px;padding:1px 9px;margin-bottom:4px;background:var(--box);border:1px solid currentColor}
+.go{background:var(--box);border-color:var(--line);display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.note{margin-top:14px;background:var(--box);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14.5px}
+.note b{display:inline}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:22px}
+.stats div{background:var(--box);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;font-size:13px;color:var(--mute)}
+.stats strong{display:block;font-size:22px;color:var(--ink)}
+h2{font-size:18px;margin:26px 0 4px}
+.more{display:inline-block;margin-top:18px;color:var(--blue);font-weight:600;text-decoration:none}
+@media (max-width:620px){
+  .fork{grid-template-columns:1fr}
+  .fork .side{grid-column:1}
+  .yes{justify-self:center}
+  .yes::after{content:" ↓"}
+  .three{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>משימה א': התהליך היומי שמאתר מועמדים תקועים</h1>
+  <p class="sub">פעם ביום התהליך עובר על כל מי שחייב ראיון ועוד לא עבר אותו, ומחליט לכל אחד מה לעשות.</p>
+
+  <div class="flow">
+    <div class="step start"><b>כל יום ב-07:00</b>לוקחים את כל השיבוצים הפתוחים לראיון.
+      <span class="api">BenefitAssignment · Status ≠ Completed, Withdrawn</span></div>
+
+    <div class="arrow"></div>
+
+    <div class="step q"><b>יש השתתפות בראיון?</b>
+      <span class="api">BenefitDisbursement = Completed</span></div>
+
+    <div class="arrow"></div>
+
+    <div class="two">
+      <div class="out ok"><span class="lbl" style="color:var(--green)">כן</span><b>סוגרים את השיבוץ</b>הוא כבר לא ייסרק.
+        <span class="api">Status = Completed</span></div>
+      <div class="out go"><span class="lbl" style="color:var(--mute)">לא</span><b>ממשיכים לבדיקה ↓</b></div>
+    </div>
+
+    <div class="arrow"></div>
+
+    <div class="step"><b>סופרים ימים</b>מתאריך ההזמנה האחרונה ליום ראיונות. מי שלא הוזמן אף פעם: מתאריך השיבוץ.
+      <span class="api">BenefitScheduleAssignment.StartDateTime</span></div>
+
+    <div class="arrow"></div>
+
+    <div class="step q"><b>כמה ימים עברו?</b></div>
+
+    <div class="arrow"></div>
+
+    <div class="three">
+      <div class="out none"><b>פחות מ-7</b>לא עושים כלום. בודקים שוב מחר.</div>
+      <div class="out warn"><b>7 ימים ומעלה</b>משימה לרכז האזור.
+        <span class="api">ProgramCohort.Interview_Coordinator__c</span></div>
+      <div class="out esc"><b>21 ימים ומעלה</b>הסלמה למנהלת התוכנית, בעדיפות גבוהה. גם מ-7 ימים, אם נשארו פחות מ-30 יום לסגירה.</div>
+    </div>
+  </div>
+
+  <div class="note"><b>בלי כפילויות:</b> אחרי כל משימה נרשם על השיבוץ באיזה שלב הוא, ואותו שלב לא נשלח פעמיים. מועמד שהוזמן מחדש מתחיל לספור מהתחלה.
+    <span class="api">Follow_Up_Stage__c · Follow_Up_Date__c</span></div>
+
+  <h2>תוצאה בבדיקה על כל המאגר</h2>
+  <div class="stats">
+    <div><strong>772</strong>שיבוצים נסגרו</div>
+    <div><strong>101</strong>משימות לרכז</div>
+    <div><strong>251</strong>הסלמות</div>
+    <div><strong>0</strong>כפילויות בריצה שנייה</div>
+  </div>
+
+</div>
+</body>
+</html>
